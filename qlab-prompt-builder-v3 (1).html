@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q-Lab 영상 프롬프트 제작툴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #eef0f7;
+  --bg2: #ffffff;
+  --bg3: #f4f5fb;
+  --bg4: #e6e8f4;
+  --header-bg: #2d2f5e;
+  --header-text: #ffffff;
+  --header-sub: rgba(255,255,255,0.75);
+  --input-bg: #f9faff;
+  --input-border: #c8cceb;
+  --input-focus: #5b4fff;
+  --border: rgba(0,0,0,0.09);
+  --border2: rgba(0,0,0,0.15);
+  --text: #1a1a2e;
+  --text2: #3a3a5c;
+  --text3: #8080a8;
+  --accent: #5b4fff;
+  --accent2: #7c6fff;
+  --accent-bg: rgba(91,79,255,0.08);
+  --accent-border: rgba(91,79,255,0.28);
+  --green: #22b573;
+  --green-bg: rgba(34,181,115,0.1);
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 2px 14px rgba(0,0,0,0.07);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.11);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Pretendard', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0;
+  z-index: 100;
+  background: var(--header-bg);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  height: 62px;
+  gap: 16px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+}
+
+.nav-logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.nav-logo span { color: #a99fff; }
+
+.nav-badge {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.85);
+  border: 1px solid rgba(255,255,255,0.2);
+  font-family: 'Pretendard', sans-serif;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+
+/* LAYOUT */
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  position: relative;
+}
+
+/* HERO */
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--accent2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p {
+  color: var(--text2);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* STEP LABEL */
+.step-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.step-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--header-bg);
+  color: #ffffff;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.01em;
+  font-family: 'Pretendard', sans-serif;
+}
+
+/* TOOL SELECTOR */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 40px;
+}
+
+.tool-card {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 10px 14px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.tool-card:hover {
+  border-color: var(--accent-border);
+  background: var(--bg3);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.tool-card.active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 2px rgba(91,79,255,0.15);
+}
+
+.tool-card.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+.tool-icon {
+  font-size: 26px;
+  margin-bottom: 7px;
+  display: block;
+  line-height: 1;
+}
+
+.tool-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  display: block;
+  margin-bottom: 3px;
+}
+
+.tool-card.active .tool-name { color: var(--accent); }
+
+.tool-desc {
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.4;
+}
+
+.tool-card .tool-badge {
+  display: inline-block;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(34,181,115,0.12);
+  color: var(--green);
+  border: 1px solid rgba(34,181,115,0.3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.03em;
+  margin-top: 3px;
+}
+
+/* BUILDER */
+.builder {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.field-group {
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  box-shadow: var(--shadow);
+}
+
+.field-group:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(91,79,255,0.1);
+}
+
+.field-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px 12px;
+  border-bottom: 2px solid var(--border);
+  background: var(--header-bg);
+}
+
+.field-icon { font-size: 16px; }
+
+.field-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  flex: 1;
+}
+
+.field-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  font-family: 'Pretendard', sans-serif;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 999px;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+
+/* 예시 박스 (입력칸 위 고정) */
+.field-example {
+  margin: 12px 18px 0;
+  padding: 10px 14px;
+  background: #fff8e6;
+  border: 1.5px solid #f5c842;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #5a4400;
+  line-height: 1.7;
+}
+
+.field-example .ex-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #c47a00;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.field-body { padding: 14px 18px 18px; background: var(--input-bg); }
+
+/* Input & Textarea */
+.field-input, .field-textarea {
+  width: 100%;
+  background: #ffffff;
+  border: 2px solid var(--input-border);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  resize: none;
+  padding: 10px 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field-input:focus, .field-textarea:focus {
+  border-color: var(--input-focus);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91,79,255,0.1);
+}
+
+.field-textarea { min-height: 72px; }
+
+::placeholder { color: #b0b0cc; }
+
+/* Tag selector */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 2px solid var(--input-border);
+  background: #ffffff;
+  color: var(--text2);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.12s;
+  font-family: 'Pretendard', sans-serif;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.tag:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.tag.selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Select */
+.field-select {
+  background: #ffffff;
+  border: 2px solid var(--input-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  padding: 8px 12px;
+  outline: none;
+  cursor: pointer;
+  font-family: 'Pretendard', sans-serif;
+}
+
+.field-select:focus { border-color: var(--accent); }
+
+/* OUTPUT */
+.output-section {
+  background: var(--bg2);
+  border: 1.5px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-top: 8px;
+  display: none;
+  box-shadow: var(--shadow-md);
+}
+
+.output-section.visible { display: block; animation: fadeUp 0.3s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.output-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-bottom: 2px solid var(--border);
+  background: var(--header-bg);
+}
+
+.output-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.output-title {
+  font-family: 'Pretendard', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  flex: 1;
+}
+
+.output-tool-badge {
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.85);
+  font-family: 'DM Mono', monospace;
+}
+
+.output-lang-badge {
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.3);
+  font-family: 'DM Mono', monospace;
+}
+
+.output-body {
+  padding: 20px;
+}
+
+.tag-custom-input {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tag-custom-input input {
+  flex: 1;
+  background: #ffffff;
+  border: 2px dashed var(--input-border);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text);
+  font-family: 'Pretendard', sans-serif;
+  font-size: 14px;
+  padding: 8px 14px;
+  transition: border-color 0.15s;
+}
+
+.tag-custom-input input:focus {
+  border-color: var(--accent);
+  border-style: solid;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91,79,255,0.1);
+}
+
+.tag-custom-input input::placeholder { color: #b0b0cc; }
+
+/* Editable output textarea */
+.output-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--input-bg);
+  border: 2px solid var(--input-border);
+  border-radius: 10px;
+  padding: 18px;
+  min-height: 140px;
+  width: 100%;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+  display: block;
+}
+
+.output-text:focus {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.output-edit-hint {
+  font-size: 13px;
+  color: var(--text3);
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.output-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 11px 24px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid;
+  font-family: 'Pretendard', sans-serif;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--border2);
+  color: var(--text2);
+}
+
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* GENERATE BUTTON */
+.generate-wrap {
+  text-align: center;
+  margin: 36px 0 8px;
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* GENERATE BUTTON */
+.generate-wrap {
+  text-align: center;
+  margin: 36px 0 8px;
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-generate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 56px;
+  border-radius: 14px;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Pretendard', sans-serif;
+  transition: all 0.2s;
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, var(--header-bg) 0%, #4a3fb0 100%);
+  box-shadow: 0 4px 24px rgba(45,47,94,0.32);
+}
+
+.btn-generate:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 36px rgba(45,47,94,0.48);
+}
+
+.btn-generate:active { transform: translateY(0); }
+
+.btn-generate .spark { font-size: 22px; }
+
+/* TIPS */
+.tips-bar {
+  background: #fffbeb;
+  border: 2px solid #fde68a;
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tips-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+
+.tips-text {
+  font-size: 14px;
+  color: #78350f;
+  line-height: 1.6;
+}
+
+.tips-text strong { color: #92400e; font-weight: 700; }
+
+/* DIVIDER */
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 32px 0;
+}
+
+/* COPY SUCCESS */
+.copy-toast {
+  position: fixed;
+  bottom: 32px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--green-bg);
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-family: 'DM Mono', monospace;
+  opacity: 0;
+  transition: all 0.25s;
+  pointer-events: none;
+  z-index: 200;
+}
+
+.copy-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .tool-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .tool-grid { grid-template-columns: repeat(3, 1fr); }
+  nav { padding: 0 16px; }
+  .container { padding: 24px 16px 60px; }
+  .hero h1 { font-size: 30px; }
+  .generate-wrap { flex-direction: column; align-items: center; }
+  .btn-generate { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Q<span>-Lab</span></div>
+  <div class="nav-badge">영상 프롬프트 제작툴</div>
+</nav>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-eyebrow">✦ AI Video Prompt Builder</div>
+    <h1>Q-Lab 영상 프롬프트<br><em>제작툴</em></h1>
+    <p>툴을 선택하고, 항목을 채우고, 생성 버튼 하나로 완성된 프롬프트를 복사하세요.</p>
+  </div>
+
+  <!-- STEP 1: TOOL SELECT -->
+  <div class="step-label">
+    <div class="step-num">1</div>
+    <div class="step-title">AI 영상 툴 선택</div>
+  </div>
+
+  <div class="tool-grid">
+    <div class="tool-card active" data-tool="sora" onclick="selectTool(this)">
+      <span class="tool-icon">⬡</span>
+      <span class="tool-name">Sora</span>
+      <span class="tool-desc">OpenAI<br>자연스러운 문장</span>
+    </div>
+    <div class="tool-card" data-tool="runway" onclick="selectTool(this)">
+      <span class="tool-icon">◈</span>
+      <span class="tool-name">Runway</span>
+      <span class="tool-desc">Gen-3 Alpha<br>짧고 정확한 영어</span>
+    </div>
+    <div class="tool-card" data-tool="kling" onclick="selectTool(this)">
+      <span class="tool-icon">◉</span>
+      <span class="tool-name">Kling</span>
+      <span class="tool-desc">Kuaishou AI<br>키워드 나열형</span>
+    </div>
+    <div class="tool-card" data-tool="pika" onclick="selectTool(this)">
+      <span class="tool-icon">◇</span>
+      <span class="tool-name">Pika</span>
+      <span class="tool-desc">Pika Labs<br>스타일 강조</span>
+    </div>
+    <div class="tool-card" data-tool="heygen" onclick="selectTool(this)">
+      <span class="tool-icon">🎙</span>
+      <span class="tool-name">HeyGen</span>
+      <span class="tool-desc">AI 아바타<br>스크립트·립싱크</span>
+      <span class="tool-badge">Avatar IV</span>
+    </div>
+    <div class="tool-card" data-tool="veo" onclick="selectTool(this)">
+      <span class="tool-icon">◎</span>
+      <span class="tool-name">Veo</span>
+      <span class="tool-desc">Google DeepMind<br>영상+소리 동시</span>
+      <span class="tool-badge">Veo 3.1</span>
+    </div>
+    <div class="tool-card" data-tool="capcut" onclick="selectTool(this)">
+      <span class="tool-icon">✂️</span>
+      <span class="tool-name">CapCut</span>
+      <span class="tool-desc">숏폼·소셜미디어<br>스크립트 자동화</span>
+    </div>
+    <div class="tool-card" data-tool="invideo" onclick="selectTool(this)">
+      <span class="tool-icon">▶</span>
+      <span class="tool-name">InVideo AI</span>
+      <span class="tool-desc">전체 영상 자동화<br>Sora2+Veo3.1</span>
+    </div>
+    <div class="tool-card" data-tool="deevid" onclick="selectTool(this)">
+      <span class="tool-icon">⬟</span>
+      <span class="tool-name">DeeVid</span>
+      <span class="tool-desc">멀티모델 에이전트<br>광고·소셜 클립</span>
+    </div>
+    <div class="tool-card" data-tool="general" onclick="selectTool(this)">
+      <span class="tool-icon">○</span>
+      <span class="tool-name">기타</span>
+      <span class="tool-desc">범용<br>일반 구조</span>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips-bar" id="tips-bar">
+    <div class="tips-icon">💡</div>
+    <div class="tips-text" id="tips-text">
+      <strong>Sora 팁</strong> — 자연스러운 문장으로 작성하세요. 카메라 움직임, 조명, 분위기를 문장에 자연스럽게 녹여주세요.
+    </div>
+  </div>
+
+  <!-- STEP 2: BUILDER -->
+  <div class="step-label" style="margin-top:8px;">
+    <div class="step-num">2</div>
+    <div class="step-title">프롬프트 항목 입력</div>
+  </div>
+
+  <div class="builder" id="builder">
+    <!-- fields injected by JS -->
+  </div>
+
+  <!-- STEP 3: GENERATE -->
+  <div class="step-label">
+    <div class="step-num">3</div>
+    <div class="step-title">프롬프트 생성</div>
+  </div>
+
+  <div class="generate-wrap">
+    <button class="btn-generate" onclick="generatePrompt()">
+      <span class="spark">✨</span> 프롬프트 생성하기
+    </button>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-section" id="output-section">
+    <div class="output-header">
+      <div class="output-dot"></div>
+      <div class="output-title">완성된 프롬프트</div>
+      <div class="output-tool-badge" id="output-badge">Sora</div>
+    </div>
+    <div class="output-body">
+      <textarea class="output-text" id="output-text" spellcheck="false"></textarea>
+      <div class="output-edit-hint">✏️ 위 내용을 직접 클릭해서 수정할 수 있어요</div>
+      <div class="output-actions">
+        <button class="btn btn-primary" onclick="copyPrompt()">📋 클립보드에 복사</button>
+        <button class="btn btn-secondary" onclick="resetAll()">↺ 다시 작성</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="copy-toast" id="copy-toast">✓ 복사되었습니다! 붙여넣기(Ctrl+V)로 사용하세요</div>
+
+<script>
+// ===== 한→영 번역 매핑 테이블 =====
+const KO_TO_EN = {
+  // 카메라 움직임
+  '천천히 당기기 (Dolly in)': 'slow dolly in',
+  '천천히 멀어지기 (Dolly out)': 'slow dolly out',
+  '좌우로 따라가기 (Pan)': 'pan shot',
+  '드론 하늘 촬영': 'aerial drone shot',
+  '손들고 찍기 (흔들림)': 'handheld shaky',
+  '피사체 주변 돌기': 'orbit around subject',
+  '아래서 위로 밀기': 'low angle push in',
+  '빠른 방향전환 (Whip)': 'whip pan',
+  '고정 샷': 'static shot',
+  '좌에서 우로 이동': 'pan left to right',
+  '따라가기': 'tracking shot',
+  '하늘에서 내려다보기': 'aerial overhead',
+  '밑에서 올려다보기': 'low angle shot',
+  '손들고 흔들리는': 'handheld',
+  '위로 올라가기': 'crane up',
+  '부드럽게 좌로 이동': 'gentle pan left',
+  '부드럽게 우로 이동': 'gentle pan right',
+  '크레인 아래로 내려가기': 'crane shot descending',
+  '크레인 위로 올라가기': 'crane shot rising',
+  '흔들리며 따라가기': 'handheld tracking',
+  '완전 고정': 'static locked',
+  '주변 돌기 (Orbit)': 'orbit around subject',
+  '밑에서 올리며 당기기': 'low angle push in',
+  '180도 아크 회전': 'smooth 180° arc',
+  '천천히 당기기': 'slow dolly in',
+  '천천히 멀어지기': 'slow dolly out',
+  '좌우 이동': 'pan shot',
+  '위로 기울이기': 'tilt up',
+  '앞으로 당기기': 'dolly in',
+  '뒤로 멀어지기': 'dolly out',
+  '주변 돌기': 'orbit',
+  '고정': 'static',
+  // 화면 크기
+  '아주 가까이 (극단 클로즈업)': 'extreme close-up',
+  '얼굴 가득 (클로즈업)': 'close-up',
+  '상반신 (미디엄)': 'medium shot',
+  '전신·배경 (와이드)': 'wide shot',
+  '아주 넓게': 'extreme wide shot',
+  '주인공 시점 (POV)': 'POV shot',
+  '위에서 내려다보기': 'bird\'s eye view',
+  '밑에서 올려다보기': 'worm\'s eye view',
+  '아주 가까이': 'extreme close-up',
+  '얼굴 가득 (클로즈업)': 'close-up',
+  '상반신': 'medium shot',
+  '전신+배경 (와이드)': 'wide shot',
+  '하늘에서 내려다보기': 'bird\'s eye view',
+  '드론 공중 촬영': 'aerial drone shot',
+  '주인공 시점': 'POV shot',
+  '어깨 너머로': 'over-the-shoulder shot',
+  '아주 가까이 (Extreme close-up)': 'extreme close-up',
+  '얼굴 가득 (Close-up)': 'close-up',
+  '상반신 (Medium)': 'medium shot',
+  '전신+배경 (Wide)': 'wide shot',
+  '아주 넓게 (Extreme wide)': 'extreme wide shot',
+  '기울어진 각도 (Dutch angle)': 'Dutch angle',
+  '주인공 시점 (POV)': 'POV shot',
+  '전체 환경 보여주기 (Establishing)': 'establishing shot',
+  // 스타일
+  '영화 같은 느낌': 'cinematic film look',
+  '다큐멘터리': 'documentary style',
+  '지브리 애니메이션풍': 'Studio Ghibli style',
+  '웨스 앤더슨풍': 'Wes Anderson aesthetic',
+  '필름 입자감': '35mm film grain',
+  'IMAX 고화질': 'IMAX quality',
+  '흑백': 'black and white',
+  '80년대 VHS': 'retro 80s VHS',
+  '현실 같은 (극사실적)': 'hyperrealistic',
+  '몽환적·꿈속 느낌': 'dreamlike surreal',
+  '영화 같은': 'cinematic',
+  '사진처럼 사실적': 'photorealistic',
+  '색감 보정': 'color graded',
+  '고대비': 'high contrast',
+  '채도 낮게': 'desaturated',
+  '선명한 색상': 'vivid colors',
+  '빈티지 필름': 'vintage film',
+  '4K 고화질': '4K quality',
+  '영화 같은 (Cinematic)': 'cinematic film look',
+  '35mm 필름 느낌': 'shot on 35mm film',
+  '와이드스크린 (Anamorphic)': 'anamorphic widescreen',
+  '일본 애니메이션풍': 'Japanese anime style',
+  '픽사 3D 애니메이션풍': 'Pixar-like 3D animation',
+  '점토 인형풍 (Claymation)': 'claymation style',
+  '셀 쉐이딩 애니메이션': 'cel-shaded animation',
+  '수채화 애니메이션': 'watercolor animation',
+  '인형 애니메이션 (Stop-motion)': 'stop-motion animation',
+  '다큐멘터리풍': 'documentary style',
+  '영화 같은 사실적': 'cinematic realistic',
+  '애니메이션/지브리풍': 'anime / Ghibli style',
+  '빈티지 필름': 'vintage film',
+  '네온 사이버펑크': 'neon cyberpunk',
+  '깔끔한 기업 느낌': 'clean corporate style',
+  '수채화 아트': 'watercolor art',
+  '어둡고 극적인': 'dark dramatic',
+  '360° 전환 효과': 'AI 360° effect',
+  '곱슬머리 효과': 'AI curly hair effect',
+  '안아주기 효과': 'AI hug effect',
+  // 조명
+  '황금빛 노을 빛': 'golden hour light',
+  '파란 해질녘 빛': 'blue hour light',
+  '네온 조명': 'neon lights',
+  '촛불 빛': 'candlelight',
+  '스튜디오 조명': 'studio lighting',
+  '강한 직사광선': 'harsh sunlight',
+  '뒤에서 비치는 역광': 'backlit',
+  '안개 빛': 'volumetric fog light',
+  '달빛': 'moonlight',
+  '불꽃 빛': 'firelight',
+  '황금빛 노을': 'golden hour',
+  '파란 해질녘': 'blue hour',
+  '역광': 'backlit',
+  '뒤 테두리 조명': 'rim lighting',
+  '강한 그림자': 'harsh shadow',
+  '부드러운 확산광': 'soft diffused light',
+  '자연광': 'natural light',
+  '황금빛 역광': 'golden hour backlighting',
+  '안개를 가르는 빛줄기': 'volumetric fog rays',
+  '숲 사이 빛 반짝임': 'dappled forest light',
+  '형광등 강한 빛': 'harsh overhead fluorescents',
+  '빗물 위 네온 반사': 'neon reflections on rain',
+  '스튜디오 소프트박스': 'studio softbox',
+  '신의 빛줄기': 'god rays',
+  // 분위기
+  '웅장하고 장대한': 'epic',
+  '평화롭고 고요한': 'peaceful and serene',
+  '미스터리한': 'mysterious',
+  '로맨틱한': 'romantic',
+  '긴장되는': 'tense',
+  '슬프고 감성적인': 'melancholic',
+  '밝고 경쾌한': 'joyful and upbeat',
+  '으스스한': 'eerie',
+  '화려하고 고급스러운': 'luxurious',
+  '에너지 넘치는': 'energetic',
+  '따뜻하고 아늑한': 'cozy and warm',
+  '향수 어린': 'nostalgic',
+  // 시간대
+  '새벽': 'pre-dawn',
+  '일출': 'sunrise',
+  '아침': 'morning',
+  '낮': 'midday',
+  '오후': 'afternoon',
+  '황혼': 'dusk',
+  '저녁': 'evening',
+  '밤': 'night',
+  '맑음': 'clear sky',
+  '흐림': 'cloudy',
+  '안개': 'foggy',
+  '비': 'rainy',
+  '눈': 'snowy',
+  '폭풍': 'stormy',
+  '황금빛 노을': 'golden sunset',
+  // 날씨
+  'dawn (새벽)': 'dawn',
+  'sunrise (일출)': 'sunrise',
+  'morning (아침)': 'morning',
+  'midday (낮)': 'midday',
+  'afternoon (오후)': 'afternoon',
+  'sunset (일몰)': 'sunset',
+  'dusk (해질녘)': 'dusk',
+  'night (밤)': 'night',
+  'midnight (자정)': 'midnight',
+  'clear sky (맑음)': 'clear sky',
+  'cloudy (흐림)': 'cloudy',
+  'foggy (안개)': 'foggy',
+  'misty (옅은 안개)': 'misty',
+  'rainy (비)': 'rainy',
+  'stormy (폭풍)': 'stormy',
+  'snowy (눈)': 'snowy',
+  'windy (바람)': 'windy',
+  'hazy (뿌옇게)': 'hazy',
+  'overcast (잔뜩 흐림)': 'overcast',
+  // 렌즈
+  '배경 흐림 (얕은 심도)': 'shallow depth of field',
+  '배경까지 선명': 'deep focus',
+  '넓게 찍기 (광각)': 'wide angle lens',
+  '멀리서 당기기 (망원)': 'telephoto compression',
+  '배경 보케': 'bokeh background',
+  '렌즈 플레어': 'anamorphic lens flare',
+  '어안렌즈': 'fisheye lens',
+  // 색감
+  '따뜻한 색감': 'warm tones',
+  '차가운 색감': 'cool tones',
+  '파스텔 톤': 'pastel palette',
+  '네온 색감': 'neon palette',
+  '자연 흙색 계열': 'earth tones',
+  '단색 계열': 'monochromatic',
+  '채도 높은': 'high saturation',
+  '채도 낮은': 'muted desaturated',
+  '황금빛 계열': 'golden palette',
+  '어두운 계열': 'deep dark tones',
+  // 움직임 강도
+  '거의 없는 (very subtle)': 'very subtle motion',
+  '부드러운 (gentle)': 'gentle motion',
+  '보통 (moderate)': 'moderate motion',
+  '역동적 (dynamic)': 'dynamic motion',
+  '강렬한 (intense)': 'intense motion',
+  // 카메라 (Pika)
+  '고정 (static)': 'static',
+  '당기기 (zoom in)': 'zoom in',
+  '멀어지기 (zoom out)': 'zoom out',
+  '좌우 이동 (pan)': 'pan',
+  '상하 이동 (tilt)': 'tilt',
+  '회전 (rotate)': 'rotate',
+  '드론 (drone)': 'drone shot',
+  '따라가기 (tracking)': 'tracking',
+  // 스타일 (Pika)
+  '영화풍 (cinematic)': 'cinematic',
+  '애니메이션 (anime)': 'anime',
+  '3D 애니메이션': '3D animation',
+  '클레이 인형풍': 'claymation',
+  '수채화풍': 'watercolor painting',
+  '유화풍': 'oil painting',
+  '연필 스케치': 'pencil sketch',
+  '픽셀 아트': 'pixel art',
+  '저폴리 3D': 'low poly',
+  '사진처럼 사실적': 'photorealistic',
+  '인상파풍': 'impressionist',
+  '사이버펑크': 'cyberpunk',
+  '스팀펑크': 'steampunk',
+  '지브리풍': 'Studio Ghibli style',
+  // Kling 샷 타입
+  'extreme close-up (아주 가까이)': 'extreme close-up',
+  'close-up (얼굴 가득)': 'close-up',
+  'medium shot (상반신)': 'medium shot',
+  'wide shot (전신+배경)': 'wide shot',
+  'aerial shot (하늘에서)': 'aerial shot',
+  'eye level (눈높이)': 'eye level',
+  'low angle (밑에서)': 'low angle',
+  'high angle (위에서)': 'high angle',
+  // Kling 카메라
+  'static (고정)': 'static',
+  'slow zoom in (천천히 당기기)': 'slow zoom in',
+  'slow zoom out (천천히 멀어지기)': 'slow zoom out',
+  'pan right (오른쪽 이동)': 'pan right',
+  'pan left (왼쪽 이동)': 'pan left',
+  'tilt up (위로)': 'tilt up',
+  'tilt down (아래로)': 'tilt down',
+  'tracking (따라가기)': 'tracking',
+  'drone aerial (드론 상공)': 'drone aerial',
+  'low angle rise (밑에서 올리기)': 'low angle rise',
+  // Kling 스타일
+  'cinematic (영화풍)': 'cinematic',
+  'photorealistic (사진 같은)': 'photorealistic',
+  'documentary (다큐)': 'documentary',
+  '8mm film (빈티지 필름)': '8mm film',
+  'anime style (애니메이션)': 'anime style',
+  'oil painting (유화풍)': 'oil painting',
+  'watercolor (수채화)': 'watercolor',
+  'dark moody (어둡고 무거운)': 'dark moody',
+  'bright vivid (밝고 선명한)': 'bright vivid',
+  'desaturated (채도 낮은)': 'desaturated',
+  // HeyGen/CapCut/InVideo/DeeVid 공통
+  '마케팅·광고': 'marketing and advertising',
+  '교육·설명 영상': 'educational explainer video',
+  '기업 교육': 'corporate training',
+  '제품 소개 데모': 'product demo',
+  '소셜미디어 콘텐츠': 'social media content',
+  '자연스러운 UGC 스타일': 'UGC style',
+  '뉴스·공지': 'news and announcement',
+  '개인 브랜딩': 'personal branding',
+  '기본 아바타 (전신)': 'stock avatar (full body)',
+  '기본 아바타 (상반신)': 'stock avatar (upper body)',
+  '사진으로 만들기 (Photo-to-Video)': 'Photo-to-Video',
+  'UGC 스타일 아바타': 'UGC style avatar',
+  '내 디지털 트윈 (나를 복제)': 'custom Digital Twin',
+  '맞춤 아바타 클론': 'custom avatar clone',
+  '친근하고 따뜻하게': 'friendly and warm',
+  '전문적이고 신뢰감 있게': 'professional and authoritative',
+  '활기차고 열정적으로': 'energetic and enthusiastic',
+  '차분하고 안정적으로': 'calm and reassuring',
+  '대화하는 것처럼': 'conversational',
+  '설명하듯 명확하게': 'educational and clear',
+  '설득력 있게': 'persuasive and confident',
+  '공감하는 말투로': 'empathetic',
+  '깔끔한 단색 배경': 'clean solid background',
+  '사무실 배경': 'office background',
+  '스튜디오 배경': 'studio background',
+  '야외 자연 배경': 'outdoor nature background',
+  '브랜드 맞춤 배경': 'custom brand background',
+  '초록색 배경 (크로마키)': 'green screen (chroma key)',
+  'AI 자막 자동 생성': 'AI auto captions',
+  'B-roll 자동 삽입': 'auto B-roll insertion',
+  '배경 음악 추가': 'background music',
+  '로고·워터마크': 'logo watermark',
+  '소셜미디어 직접 공유': 'direct social media share',
+  'SCORM 교육 패키지': 'SCORM e-learning package',
+  'AI 자동 번역 (175개 언어 입모양 싱크)': 'AI auto translate (175+ languages with lip-sync)',
+  // CapCut
+  'TikTok 쇼츠': 'TikTok Shorts',
+  'YouTube Shorts': 'YouTube Shorts',
+  'YouTube 일반 영상': 'YouTube video',
+  '광고·프로모 영상': 'promotional video',
+  '교육 튜토리얼': 'educational tutorial',
+  '뉴스 업데이트': 'news update',
+  '제품 소개': 'product showcase',
+  '브이로그': 'vlog',
+  '사실적인 영상 (Realistic)': 'realistic footage',
+  '카툰 3D': 'cartoon 3D',
+  '동화 같은 (Whimsical)': 'whimsical',
+  '영화 같은 (Cinematic)': 'cinematic',
+  '뉴스 스타일': 'news style',
+  '기업·비즈니스 깔끔한': 'clean corporate',
+  '애니메이션': 'animation',
+  '스케치풍': 'sketch style',
+  '기본 AI 아바타 사용': 'stock AI avatar',
+  '내 아바타 클론 사용': 'custom avatar clone',
+  '아바타 없음 (영상+자막만)': 'no avatar (footage + captions)',
+  '캐릭터 애니메이션': 'character animation',
+  'AI 남성 목소리': 'AI male voice',
+  'AI 여성 목소리': 'AI female voice',
+  '한국어 자연스러운': 'Korean natural voice',
+  '영어 네이티브': 'English native voice',
+  '활기차고 에너지 넘치게': 'upbeat and energetic',
+  '차분하고 전문적으로': 'calm and professional',
+  '빠르게': 'fast pace',
+  '천천히 또렷하게': 'slow and clear',
+  '신나고 에너지 넘치는': 'upbeat and energetic',
+  '여유롭고 편안한': 'chill and relaxed',
+  '감동적이고 희망찬': 'inspirational and uplifting',
+  '긴장감 있는': 'dramatic and tense',
+  '밝고 재미있는': 'playful and fun',
+  '웅장하고 감성적인': 'cinematic and epic',
+  '음악 없음': 'no music',
+  '키워드 강조 자막': 'keyword highlight captions',
+  '일반 자막': 'standard captions',
+  '움직이는 자막': 'animated captions',
+  '이모지 포함 자막': 'captions with emojis',
+  '하단 고정 자막': 'bottom fixed captions',
+  '자막 없음': 'no captions',
+  '빠른 컷 편집': 'fast cut editing',
+  '슬로우모션 구간': 'slow motion segment',
+  '텍스트 애니메이션': 'text animation',
+  '스티커·이모지': 'stickers and emojis',
+  '필터·색감 보정': 'filter and color grade',
+  '장면 전환 효과': 'transition effects',
+  '화면 확대 강조': 'zoom emphasis',
+  '전후 분할 화면': 'before/after split screen',
+  // InVideo
+  '소셜미디어 쇼츠': 'social media shorts',
+  '마케팅·광고': 'marketing and advertising',
+  '제품 데모·소개': 'product demo',
+  '얼굴 없는 채널용': 'faceless channel',
+  'AI 시네마틱 필름': 'AI cinematic film',
+  '스토리보드 시각화': 'storyboard visualization',
+  'AI 생성 영상 (Veo 3.1)': 'AI generated footage (Veo 3.1)',
+  'AI 생성 영상 (Sora 2)': 'AI generated footage (Sora 2)',
+  '스톡 영상 믹스': 'stock footage mix',
+  'AI 애니메이션': 'AI animation',
+  'AI 아바타 강사': 'AI avatar presenter',
+  '실사+그래픽 믹스': 'live action + graphics mix',
+  '남성 목소리': 'male voice',
+  '여성 목소리': 'female voice',
+  '한국어': 'Korean',
+  '영어 (미국 억양)': 'English (US accent)',
+  '영어 (영국 억양)': 'English (UK accent)',
+  '활기차게': 'energetic',
+  '차분하게': 'calm',
+  '내 목소리 복제 (AI Twins)': 'voice clone (AI Twins)',
+  '신나는 일렉트로닉': 'upbeat electronic',
+  '묵직하고 드라마틱': 'deep and dramatic',
+  // DeeVid
+  'TikTok/Reels 광고': 'TikTok/Reels ad',
+  '제품 움직임 영상 (이커머스)': 'product animation (ecommerce)',
+  'Instagram 스토리': 'Instagram story',
+  '브랜드 홍보 클립': 'brand promo clip',
+  'AI 아바타 영상': 'AI avatar video',
+  '여러 장면 이어지는 스토리': 'multi-scene story',
+  '영상 스타일 변환': 'video style transfer',
+  '추억 영상 (사진→영상)': 'memory video (photo to video)',
+  '글로 묘사 (텍스트→영상)': 'text to video',
+  '이미지를 영상으로 (Image to Video)': 'image to video',
+  '여러 이미지 이어붙이기': 'multi-image video',
+  '기존 영상 스타일 바꾸기': 'video style transfer',
+  '처음·끝 장면 지정 (Start-to-End)': 'start to end frame',
+  'AI 입모양 싱크 (사진+목소리)': 'AI lip sync',
+  '자동으로 최적 모델 선택': 'auto select best model',
+  'Veo 3 (최고 품질)': 'Veo 3 (highest quality)',
+  'Kling (움직임·모션 강점)': 'Kling (motion specialist)',
+  'Sora (자연어 이해 강점)': 'Sora (natural language)',
+  '같은 캐릭터 유지': 'maintain consistent character',
+  '같은 제품 외관 유지': 'maintain consistent product appearance',
+  '같은 조명·색감 유지': 'maintain consistent lighting and color',
+  '같은 스타일 유지': 'maintain consistent style',
+  '브랜드 색상 팔레트 적용': 'apply brand color palette',
+  'AI 배경음악 생성': 'AI music generation',
+  '목소리 내레이션 추가': 'TTS narration',
+  'AI 입모양 싱크': 'AI lip sync',
+  '사운드 효과': 'sound effects',
+  '잔잔한 배경음': 'ambient background sound',
+  '소리 없음': 'no audio',
+  // 범용
+  '아주 가까이': 'extreme close-up',
+  '얼굴 가득 (클로즈업)': 'close-up',
+  '전신+배경 (와이드)': 'wide shot',
+  '하늘에서 내려다보기': 'bird\'s eye view',
+  '드론 공중 촬영': 'aerial drone shot',
+  '좌우 이동': 'pan shot',
+  '위로 기울이기': 'tilt up',
+  '앞으로 당기기': 'dolly in',
+  '뒤로 멀어지기': 'dolly out',
+  '4K 초고화질': '4K ultra HD',
+  '디테일 풍부': 'high detail',
+  '선명하고 날카로운': 'sharp focus',
+  '전문 촬영 수준': 'professional grade cinematography',
+  '영화제 수상작 느낌': 'award-winning cinematography',
+  '최고 품질': 'masterpiece quality',
+  'AI 자막 자동 생성': 'auto-generated AI captions',
+};
+
+function translateTag(tag) {
+  return KO_TO_EN[tag] || tag;
+}
+
+function translateTags(arr) {
+  if (!arr) return [];
+  return arr.map(t => translateTag(t));
+}
+
+// ===== 공통 대화·립싱크 필드 =====
+const DIALOGUE_FIELDS = [
+  {
+    id: 'dlg_use', type: 'tags', icon: '🗣', title: '대화 장면 포함 여부',
+    hint: '하나 선택',
+    tags: ['대화 없음 (해당 없음)', '대화 있음 — 립싱크 필요', '내레이션만 (얼굴 없음)']
+  },
+  {
+    id: 'dlg_script', type: 'textarea', icon: '💬', title: '대사 스크립트',
+    example: '[인물1] 안녕하세요, 오늘 날씨 좋죠?\n[인물2] 네! 정말 맑아요. 어디 가세요?\n[인물1] 공원에 산책하러 가려고요.',
+    hint: '[인물1] [인물2] 형식으로 작성'
+  },
+  {
+    id: 'dlg_speed', type: 'tags', icon: '⏱', title: '말하는 속도 (입모양 싱크 핵심)',
+    hint: '느릴수록 싱크가 정확해져요 — 하나 선택',
+    tags: ['매우 느리게 — 또렷하게 (립싱크 최적)', '천천히 — 자연스럽고 명확하게', '보통 속도', '약간 빠르게', '빠르게 (싱크 어긋날 수 있음)']
+  },
+  {
+    id: 'dlg_quality', type: 'tags', icon: '🎯', title: '립싱크 품질 키워드',
+    hint: '복수 선택 — AI가 직접 인식하는 핵심 지시어',
+    tags: ['perfectly synced lip movements', 'accurate lip sync', 'natural mouth movement', 'precise phoneme matching', 'realistic talking animation', 'clear articulation visible', 'synchronized speech and lips']
+  },
+  {
+    id: 'dlg_face', type: 'tags', icon: '📐', title: '얼굴 화면 크기 (입모양 가시성)',
+    hint: '클로즈업일수록 싱크가 잘 보여요 — 하나 선택',
+    tags: ['얼굴 가득 클로즈업 — 입모양 가장 잘 보임', '상반신 — 얼굴+몸짓', '어깨 위 반클로즈업', '전신 — 얼굴 작아 싱크 확인 어려움']
+  },
+  {
+    id: 'dlg_lang', type: 'tags', icon: '🌐', title: '대사 언어 (립싱크 최적화)',
+    hint: '하나 선택',
+    tags: ['한국어', '영어 (미국)', '영어 (영국)', '일본어', '중국어', '스페인어', '프랑스어']
+  },
+  {
+    id: 'dlg_emotion', type: 'tags', icon: '🎭', title: '말할 때 감정·표정',
+    hint: '복수 선택',
+    tags: ['자연스럽고 편안하게', '밝고 친근하게 웃으며', '진지하고 설득하듯', '열정적이고 활기차게', '차분하고 신뢰감 있게', '놀람·흥분 표현', '슬프거나 감성적으로']
+  }
+];
+
+// 대화 데이터를 buildKo 결과에 추가하는 헬퍼
+function buildDialogue(data) {
+  const use = data.dlg_use || [];
+  if (!use.length || use[0].includes('없음') || use[0].includes('해당')) return '';
+  const parts = [];
+  if (data.dlg_script) parts.push('[대사]\n' + data.dlg_script);
+  if (data.dlg_speed?.length) parts.push('[말 속도] ' + data.dlg_speed[0]);
+  const lq = (data.dlg_quality || []).concat(data.dlg_quality_custom ? [data.dlg_quality_custom] : []);
+  if (lq.length) parts.push('[립싱크 지시] ' + lq.join(', '));
+  if (data.dlg_face?.length) parts.push('[얼굴 화면] ' + data.dlg_face[0]);
+  if (data.dlg_lang?.length) parts.push('[대사 언어] ' + data.dlg_lang[0]);
+  if (data.dlg_emotion?.length) parts.push('[표정·감정] ' + data.dlg_emotion.join(', '));
+  return parts.filter(Boolean).join('\n');
+}
+
+const TOOLS = {
+  sora: {
+    tips: '<strong>Sora 팁</strong> — 자연스러운 문장으로 작성하세요. 카메라 움직임, 조명, 분위기를 문장 안에 자연스럽게 녹여 주세요.',
+    fields: [
+      {
+        id: 'subject', type: 'textarea', icon: '👤', title: '등장 인물 / 주요 물체',
+        example: '흰 원피스를 입은 10대 소녀 / 반짝이는 은색 스포츠카 / 하얀 털의 커다란 늑대',
+        hint: '누가(무엇이) 나오는지 구체적으로'
+      },
+      {
+        id: 'action', type: 'textarea', icon: '🎬', title: '하는 행동',
+        example: '안개 낀 숲 속을 천천히 걷는다 / 산길 커브를 드리프트하며 달린다 / 보름달을 향해 울부짖는다',
+        hint: '무엇을 하고 있는가'
+      },
+      {
+        id: 'setting', type: 'textarea', icon: '🌍', title: '배경 / 장소',
+        example: '새벽의 일본 전통 절 정원 / 네온사인 가득한 도쿄 야경 거리 / 눈 쌓인 북극 설원',
+        hint: '장소 · 시간대 · 날씨'
+      },
+      {
+        id: 'camera', type: 'tags', icon: '🎥', title: '카메라 움직임',
+        hint: '여러 개 선택 가능',
+        tags: ['천천히 당기기 (Dolly in)', '천천히 멀어지기 (Dolly out)', '좌우로 따라가기 (Pan)', '드론 하늘 촬영', '손들고 찍기 (흔들림)', '피사체 주변 돌기', '아래서 위로 밀기', '빠른 방향전환 (Whip)']
+      },
+      {
+        id: 'shot', type: 'tags', icon: '📐', title: '화면 크기',
+        hint: '하나 선택 권장',
+        tags: ['아주 가까이 (극단 클로즈업)', '얼굴 가득 (클로즈업)', '상반신 (미디엄)', '전신·배경 (와이드)', '아주 넓게', '주인공 시점 (POV)', '위에서 내려다보기', '밑에서 올려다보기']
+      },
+      {
+        id: 'style', type: 'tags', icon: '🎨', title: '영상 분위기·스타일',
+        hint: '여러 개 선택 가능',
+        tags: ['영화 같은 느낌', '다큐멘터리', '지브리 애니메이션풍', '웨스 앤더슨풍', '필름 입자감', 'IMAX 고화질', '흑백', '80년대 VHS', '현실 같은 (극사실적)', '몽환적·꿈속 느낌']
+      },
+      {
+        id: 'lighting', type: 'tags', icon: '💡', title: '조명 느낌',
+        hint: '여러 개 선택 가능',
+        tags: ['황금빛 노을 빛', '파란 해질녘 빛', '네온 조명', '촛불 빛', '스튜디오 조명', '강한 직사광선', '뒤에서 비치는 역광', '안개 빛', '달빛', '불꽃 빛']
+      },
+      {
+        id: 'mood', type: 'tags', icon: '🌊', title: '전체 분위기',
+        hint: '여러 개 선택 가능',
+        tags: ['웅장하고 장대한', '평화롭고 고요한', '미스터리한', '로맨틱한', '긴장되는', '슬프고 감성적인', '밝고 경쾌한', '으스스한', '화려하고 고급스러운', '에너지 넘치는', '따뜻하고 아늑한']
+      },
+      {
+        id: 'duration', type: 'select', icon: '⏱', title: '영상 길이 및 속도',
+        hint: '',
+        selects: [
+          { id: 'dur', label: '길이', options: ['길이 미지정', '4초', '5초', '8초', '10초', '16초', '20초'] },
+          { id: 'speed', label: '속도', options: ['속도 미지정', '슬로우모션 (0.5배)', '매우 느린 슬로우 (0.25배)', '보통 속도', '타임랩스 (2배)', '타임랩스 (4배)'] }
+        ]
+      },
+      {
+        id: 'extra', type: 'textarea', icon: '✏️', title: '추가로 넣고 싶은 내용',
+        example: '얕은 심도로 배경 흐림 / 텍스트 없이 / 고화질 사실적 표현',
+        hint: '위 항목에 없는 내용 자유롭게'
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.subject) parts.push('등장: ' + data.subject);
+      if (data.action) parts.push('행동: ' + data.action);
+      if (data.setting) parts.push('배경: ' + data.setting);
+      let cinematics = [];
+      if (data.shot?.length) cinematics.push('화면크기: ' + data.shot.join(', '));
+      if (data.camera?.length) cinematics.push('카메라: ' + data.camera.join(', '));
+      if (cinematics.length) parts.push(cinematics.join(' | '));
+      if (data.lighting?.length) parts.push('조명: ' + data.lighting.join(', '));
+      if (data.style?.length) parts.push('스타일: ' + data.style.join(', '));
+      if (data.mood?.length) parts.push('분위기: ' + data.mood.join(', '));
+      if (data.dur && data.dur !== '길이 미지정') parts.push('길이: ' + data.dur);
+      if (data.speed && data.speed !== '속도 미지정') parts.push(data.speed);
+      if (data.extra) parts.push(data.extra);
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      if (data.subject) parts.push(data.subject);
+      if (data.action) parts.push(data.action);
+      if (data.setting) parts.push(data.setting);
+      let cinematics = [];
+      const shot = translateTags(getTagsWithCustom('shot'));
+      const camera = translateTags(getTagsWithCustom('camera'));
+      if (shot.length) cinematics.push(shot.join(', '));
+      if (camera.length) cinematics.push('camera: ' + camera.join(', '));
+      if (cinematics.length) parts.push(cinematics.join(', '));
+      const lighting = translateTags(getTagsWithCustom('lighting'));
+      if (lighting.length) parts.push('lighting: ' + lighting.join(' and '));
+      const style = translateTags(getTagsWithCustom('style'));
+      if (style.length) parts.push(style.join(', '));
+      const mood = translateTags(getTagsWithCustom('mood'));
+      if (mood.length) parts.push('mood: ' + mood.join(', '));
+      if (data.dur && data.dur !== '길이 미지정') parts.push('duration: ' + data.dur);
+      if (data.speed && data.speed !== '속도 미지정') parts.push(data.speed);
+      if (data.extra) parts.push(data.extra);
+      return parts.filter(Boolean).join(', ');
+    }
+  },
+
+  runway: {
+    name: 'Runway Gen-3',
+    tips: '<strong>Runway Gen-3 팁</strong> — 짧고 명확한 영어 단어를 쉼표로 연결하는 방식이 가장 효과적입니다. 카메라 방향을 정확히 써주세요.',
+    fields: [
+      {
+        id: 'subject', type: 'textarea', icon: '👤', title: '나오는 사람 / 물체',
+        example: 'A woman, 30s, dark hair, wearing red coat / A glowing robot, metallic silver, tall and slim',
+        hint: '간결하게 특징 묘사'
+      },
+      {
+        id: 'action', type: 'tags', icon: '🎬', title: '행동',
+        hint: '여러 개 선택',
+        tags: ['walking', 'running', 'sitting', 'dancing', 'flying', 'falling', 'rising', 'spinning', '카메라 바라보기', '멀리 바라보기', '손 뻗기', '안기']
+      },
+      {
+        id: 'action_custom', type: 'input', icon: '✏️', title: '행동 직접 입력',
+        example: 'slowly turning her head toward the camera / laughing while walking',
+        hint: '위에 없는 행동은 여기에'
+      },
+      {
+        id: 'location', type: 'input', icon: '🌍', title: '장소 / 배경',
+        example: '빗속의 야간 도시 거리, 네온 불빛 반사 / 눈 덮인 산 정상, 일출',
+        hint: '장소, 시간, 날씨 함께'
+      },
+      {
+        id: 'camera', type: 'tags', icon: '🎥', title: '카메라 움직임',
+        hint: '하나 선택 권장',
+        tags: ['고정 샷', '천천히 당기기', '천천히 멀어지기', '좌에서 우로 이동', '따라가기', '하늘에서 내려다보기', '밑에서 올려다보기', '손들고 흔들리는', '피사체 주변 돌기', '위로 올라가기']
+      },
+      {
+        id: 'lens', type: 'tags', icon: '🔭', title: '렌즈 느낌',
+        hint: '',
+        tags: ['배경 흐림 (얕은 심도)', '배경까지 선명', '넓게 찍기 (광각)', '멀리서 당기기 (망원)', '배경 보케', '렌즈 플레어', '어안렌즈']
+      },
+      {
+        id: 'style', type: 'tags', icon: '🎨', title: '스타일',
+        hint: '',
+        tags: ['영화 같은', '사진처럼 사실적', '필름 입자감', '색감 보정', '고대비', '채도 낮게', '선명한 색상', '흑백', '빈티지 필름', '4K 고화질']
+      },
+      {
+        id: 'lighting', type: 'tags', icon: '💡', title: '조명',
+        hint: '',
+        tags: ['황금빛 노을', '파란 해질녘', '네온 조명', '자연광', '스튜디오 조명', '역광', '뒤 테두리 조명', '강한 그림자', '부드러운 확산광', '안개 빛']
+      },
+      {
+        id: 'negative', type: 'input', icon: '🚫', title: '없애고 싶은 요소',
+        example: '흔들림, 워터마크, 텍스트, 얼굴 왜곡, 저화질 / blurry, watermark, text, distorted',
+        hint: '안 나왔으면 하는 것 (Negative Prompt)'
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let pos = [];
+      if (data.subject) pos.push('등장: ' + data.subject);
+      let actions = data.action || [];
+      if (data.action_custom) actions = [...actions, data.action_custom];
+      if (actions.length) pos.push('행동: ' + actions.join(', '));
+      if (data.location) pos.push('배경: ' + data.location);
+      if (data.camera?.length) pos.push('카메라: ' + data.camera.join(', '));
+      if (data.lens?.length) pos.push('렌즈: ' + data.lens.join(', '));
+      if (data.lighting?.length) pos.push('조명: ' + data.lighting.join(', '));
+      if (data.style?.length) pos.push('스타일: ' + data.style.join(', '));
+      let result = pos.filter(Boolean).join('\n');
+      if (data.negative) result += '\n\n[없애고 싶은 요소]\n' + data.negative;
+      const dlg = buildDialogue(data); if (dlg) result += '\n\n[대화·립싱크]\n' + dlg;
+      return result;
+    },
+    buildEn(data) {
+      let pos = [];
+      if (data.subject) pos.push(data.subject);
+      let actions = translateTags(getTagsWithCustom('action'));
+      if (data.action_custom) actions = [...actions, data.action_custom];
+      if (actions.length) pos.push(actions.join(', '));
+      if (data.location) pos.push(data.location);
+      const camera = translateTags(getTagsWithCustom('camera'));
+      if (camera.length) pos.push(camera.join(', '));
+      const lens = translateTags(getTagsWithCustom('lens'));
+      if (lens.length) pos.push(lens.join(', '));
+      const lighting = translateTags(getTagsWithCustom('lighting'));
+      if (lighting.length) pos.push(lighting.join(', '));
+      const style = translateTags(getTagsWithCustom('style'));
+      if (style.length) pos.push(style.join(', '));
+      let result = pos.filter(Boolean).join('. ');
+      if (data.negative) result += '\n\n[Negative prompt]\n' + data.negative;
+      return result;
+    }
+  },
+
+  kling: {
+    name: 'Kling AI',
+    tips: '<strong>Kling 팁</strong> — 영어 단어를 쉼표로 나열하는 방식이 가장 잘 먹힙니다. 카메라 움직임을 명확히 쓰면 결과가 훨씬 좋아져요.',
+    fields: [
+      {
+        id: 'subject', type: 'input', icon: '👤', title: '나오는 대상',
+        example: 'a majestic eagle / an elderly fisherman / a glowing futuristic cityscape',
+        hint: '영어로 간결하게'
+      },
+      {
+        id: 'action', type: 'input', icon: '🎬', title: '하는 행동',
+        example: 'soaring through storm clouds / mending fishing nets / lights flickering at night',
+        hint: ''
+      },
+      {
+        id: 'environment', type: 'input', icon: '🌍', title: '배경 / 환경',
+        example: 'vast ocean / small wooden dock / cyberpunk downtown district',
+        hint: ''
+      },
+      {
+        id: 'time', type: 'tags', icon: '🕐', title: '시간대',
+        hint: '',
+        tags: ['dawn (새벽)', 'sunrise (일출)', 'morning (아침)', 'midday (낮)', 'afternoon (오후)', 'sunset (일몰)', 'dusk (해질녘)', 'night (밤)', 'midnight (자정)', 'blue hour', 'golden hour']
+      },
+      {
+        id: 'weather', type: 'tags', icon: '⛅', title: '날씨',
+        hint: '',
+        tags: ['clear sky (맑음)', 'cloudy (흐림)', 'foggy (안개)', 'misty (옅은 안개)', 'rainy (비)', 'stormy (폭풍)', 'snowy (눈)', 'windy (바람)', 'hazy (뿌옇게)', 'overcast (잔뜩 흐림)']
+      },
+      {
+        id: 'camera', type: 'tags', icon: '🎥', title: '카메라 움직임',
+        hint: '하나 선택',
+        tags: ['static (고정)', 'slow zoom in (천천히 당기기)', 'slow zoom out (천천히 멀어지기)', 'pan right (오른쪽 이동)', 'pan left (왼쪽 이동)', 'tilt up (위로)', 'tilt down (아래로)', 'tracking (따라가기)', 'drone aerial (드론 상공)', 'low angle rise (밑에서 올리기)']
+      },
+      {
+        id: 'shot_type', type: 'tags', icon: '📐', title: '화면 크기',
+        hint: '',
+        tags: ['extreme close-up (아주 가까이)', 'close-up (얼굴 가득)', 'medium shot (상반신)', 'wide shot (전신+배경)', 'aerial shot (하늘에서)', 'POV (주인공 시점)', 'eye level (눈높이)', 'low angle (밑에서)', 'high angle (위에서)']
+      },
+      {
+        id: 'style', type: 'tags', icon: '🎨', title: '화풍 / 스타일',
+        hint: '',
+        tags: ['cinematic (영화풍)', 'photorealistic (사진 같은)', 'documentary (다큐)', '8mm film (빈티지 필름)', 'anime style (애니메이션)', 'oil painting (유화풍)', 'watercolor (수채화)', 'dark moody (어둡고 무거운)', 'bright vivid (밝고 선명한)', 'desaturated (채도 낮은)']
+      },
+      {
+        id: 'duration', type: 'select', icon: '⏱', title: '설정',
+        hint: '',
+        selects: [
+          { id: 'dur', label: '영상 길이', options: ['미지정', '5초 (기본)', '10초 (고급)'] },
+          { id: 'ratio', label: '비율', options: ['16:9 (가로)', '9:16 (세로)', '1:1 (정방형)'] }
+        ]
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.subject) parts.push('대상: ' + data.subject);
+      if (data.action) parts.push('행동: ' + data.action);
+      if (data.environment) parts.push('배경: ' + data.environment);
+      if (data.time?.length) parts.push('시간대: ' + data.time.join(', '));
+      if (data.weather?.length) parts.push('날씨: ' + data.weather.join(', '));
+      if (data.shot_type?.length) parts.push('화면: ' + data.shot_type.join(', '));
+      if (data.camera?.length) parts.push('카메라: ' + data.camera.join(', '));
+      if (data.style?.length) parts.push('스타일: ' + data.style.join(', '));
+      if (data.dur && data.dur !== '미지정') parts.push('길이: ' + data.dur);
+      if (data.ratio) parts.push('비율: ' + data.ratio);
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      if (data.subject) parts.push(data.subject);
+      if (data.action) parts.push(data.action);
+      if (data.environment) parts.push(data.environment);
+      const time = translateTags(getTagsWithCustom('time'));
+      if (time.length) parts.push(time.join(', '));
+      const weather = translateTags(getTagsWithCustom('weather'));
+      if (weather.length) parts.push(weather.join(', '));
+      const shot_type = translateTags(getTagsWithCustom('shot_type'));
+      if (shot_type.length) parts.push(shot_type.join(', '));
+      const camera = translateTags(getTagsWithCustom('camera'));
+      if (camera.length) parts.push('camera: ' + camera.join(', '));
+      const style = translateTags(getTagsWithCustom('style'));
+      if (style.length) parts.push(style.join(', '));
+      if (data.dur && data.dur !== '미지정') parts.push(data.dur);
+      if (data.ratio) parts.push('aspect ratio ' + data.ratio);
+      return parts.filter(Boolean).join(', ');
+    }
+  },
+
+  pika: {
+    name: 'Pika Labs',
+    tips: '<strong>Pika 팁</strong> — 스타일 단어를 앞에 배치하면 더 효과적입니다. "-neg"로 빼고 싶은 요소를 지정하고, "--ar"로 화면 비율을 설정하세요.',
+    fields: [
+      {
+        id: 'style_first', type: 'tags', icon: '🎨', title: '영상 스타일 (앞에 배치 권장)',
+        hint: '여러 개 선택',
+        tags: ['영화풍 (cinematic)', '애니메이션 (anime)', '3D 애니메이션', '클레이 인형풍', '수채화풍', '유화풍', '연필 스케치', '픽셀 아트', '저폴리 3D', '사진처럼 사실적', '인상파풍', '사이버펑크', '스팀펑크', '지브리풍']
+      },
+      {
+        id: 'subject', type: 'input', icon: '👤', title: '나오는 대상',
+        example: '작은 로봇 / 쌍둥이 자매 / 빛나는 해파리 / a tiny glowing robot',
+        hint: ''
+      },
+      {
+        id: 'action', type: 'input', icon: '🎬', title: '하는 행동',
+        example: '작은 도시를 탐험한다 / 빗속에서 손을 잡는다 / 깊은 바다를 유영한다',
+        hint: ''
+      },
+      {
+        id: 'scene', type: 'input', icon: '🌍', title: '배경 장면',
+        example: '아늑한 버섯 집 안 / 고층 건물 사이 유리 다리 위 / 은하수가 보이는 사막',
+        hint: ''
+      },
+      {
+        id: 'color', type: 'tags', icon: '🎨', title: '색감',
+        hint: '',
+        tags: ['따뜻한 색감', '차가운 색감', '파스텔 톤', '네온 색감', '자연 흙색 계열', '단색 계열', '채도 높은', '채도 낮은', '황금빛 계열', '어두운 계열']
+      },
+      {
+        id: 'motion_strength', type: 'tags', icon: '💫', title: '움직임 강도',
+        hint: '하나 선택',
+        tags: ['거의 없는 (very subtle)', '부드러운 (gentle)', '보통 (moderate)', '역동적 (dynamic)', '강렬한 (intense)']
+      },
+      {
+        id: 'camera', type: 'tags', icon: '🎥', title: '카메라',
+        hint: '',
+        tags: ['고정 (static)', '당기기 (zoom in)', '멀어지기 (zoom out)', '좌우 이동 (pan)', '상하 이동 (tilt)', '회전 (rotate)', '드론 (drone)', '따라가기 (tracking)']
+      },
+      {
+        id: 'params', type: 'select', icon: '⚙️', title: '파라미터 설정',
+        hint: '',
+        selects: [
+          { id: 'ar', label: '--ar 비율', options: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'] },
+          { id: 'fps', label: '--fps 프레임', options: ['24', '30', '60'] },
+          { id: 'motion', label: '--motion 움직임', options: ['1 (약하게)', '2', '3', '4', '5 (강하게)'] }
+        ]
+      },
+      {
+        id: 'negative', type: 'input', icon: '🚫', title: '없애고 싶은 요소 (-neg)',
+        example: 'watermark, blurry, low quality, distorted / 워터마크, 흐림, 저화질',
+        hint: 'Pika "-neg" 파라미터용'
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.style_first?.length) parts.push('스타일: ' + data.style_first.join(', '));
+      if (data.subject) parts.push('대상: ' + data.subject);
+      if (data.action) parts.push('행동: ' + data.action);
+      if (data.scene) parts.push('배경: ' + data.scene);
+      if (data.color?.length) parts.push('색감: ' + data.color.join(', '));
+      if (data.motion_strength?.length) parts.push('움직임: ' + data.motion_strength[0]);
+      if (data.camera?.length) parts.push('카메라: ' + data.camera.join(', '));
+      let result = parts.filter(Boolean).join('\n');
+      if (data.ar) result += ` --ar ${data.ar}`;
+      if (data.fps) result += ` --fps ${data.fps}`;
+      if (data.motion) result += ` --motion ${data.motion}`;
+      if (data.negative) result += `\n-neg ${data.negative}`;
+      const dlg = buildDialogue(data); if (dlg) result += '\n\n[대화·립싱크]\n' + dlg;
+      return result;
+    },
+    buildEn(data) {
+      let parts = [];
+      const style_first = translateTags(getTagsWithCustom('style_first'));
+      if (style_first.length) parts.push(style_first.join(', '));
+      if (data.subject) parts.push(data.subject);
+      if (data.action) parts.push(data.action);
+      if (data.scene) parts.push(data.scene);
+      const color = translateTags(getTagsWithCustom('color'));
+      if (color.length) parts.push(color.join(', '));
+      const motion_strength = translateTags(getTagsWithCustom('motion_strength'));
+      if (motion_strength.length) parts.push(motion_strength[0]);
+      const camera = translateTags(getTagsWithCustom('camera'));
+      if (camera.length) parts.push(camera.join(', '));
+      let result = parts.filter(Boolean).join(', ');
+      if (data.ar) result += ` --ar ${data.ar}`;
+      if (data.fps) result += ` --fps ${data.fps}`;
+      if (data.motion) result += ` --motion ${data.motion}`;
+      if (data.negative) result += `\n-neg ${data.negative}`;
+      return result;
+    }
+  },
+
+  heygen: {
+    name: 'HeyGen',
+    tips: '<strong>HeyGen Avatar IV 팁</strong> — AI 아바타가 스크립트를 읽어주는 구조예요. 아바타 외모·목소리·감정 지시를 구체적으로 써주세요. 175개 이상 언어·입모양 싱크 지원, Motion Prompt로 제스처 타이밍을 조절할 수 있어요.',
+    fields: [
+      {
+        id: 'video_goal', type: 'tags', icon: '🎯', title: '영상 목적',
+        hint: '하나 선택',
+        tags: ['마케팅·광고', '교육·설명 영상', '기업 교육', '제품 소개 데모', '소셜미디어 콘텐츠', '자연스러운 UGC 스타일', '뉴스·공지', '개인 브랜딩']
+      },
+      {
+        id: 'avatar_type', type: 'tags', icon: '🧑', title: '아바타 종류',
+        hint: '하나 선택',
+        tags: ['기본 아바타 (전신)', '기본 아바타 (상반신)', '사진으로 만들기 (Photo-to-Video)', 'UGC 스타일 아바타', '내 디지털 트윈 (나를 복제)', '맞춤 아바타 클론']
+      },
+      {
+        id: 'avatar_desc', type: 'textarea', icon: '👔', title: '아바타 모습·스타일',
+        example: '30대 여성, 네이비 재킷, 자신감 있는 표정, 단발머리 / professional woman, navy blazer, confident expression',
+        hint: '외모·옷차림·표정 구체적으로'
+      },
+      {
+        id: 'script', type: 'textarea', icon: '📝', title: '아바타가 말할 내용 (스크립트)',
+        example: '안녕하세요! 오늘은 AI 마케팅 자동화의 3가지 핵심 전략을 알려드리겠습니다. 첫째는...',
+        hint: '아바타가 직접 읽을 내용을 적어주세요'
+      },
+      {
+        id: 'tone', type: 'tags', icon: '🎭', title: '말투 · 분위기',
+        hint: '여러 개 선택',
+        tags: ['친근하고 따뜻하게', '전문적이고 신뢰감 있게', '활기차고 열정적으로', '차분하고 안정적으로', '대화하는 것처럼', '설명하듯 명확하게', '설득력 있게', '공감하는 말투로']
+      },
+      {
+        id: 'motion_prompt', type: 'input', icon: '🤸', title: '제스처·동작 지시 (Motion Prompt)',
+        example: '처음에 손을 흔들고, 설명할 때 자연스러운 손동작 / wave at beginning, natural gestures while explaining',
+        hint: '언제 어떤 동작을 할지 써주세요'
+      },
+      {
+        id: 'voice_desc', type: 'input', icon: '🎙', title: '목소리 설명',
+        example: '30대 한국 여성, 따뜻하고 또렷한 발음 / gentle Korean female voice, warm and clear',
+        hint: '성별·나이·국적·특징'
+      },
+      {
+        id: 'language', type: 'tags', icon: '🌐', title: '언어 & 번역',
+        hint: '하나 선택',
+        tags: ['한국어', 'English', '일본어', '중국어', '스페인어', '프랑스어', 'AI 자동 번역 (175개 언어 입모양 싱크)']
+      },
+      {
+        id: 'background', type: 'tags', icon: '🖼', title: '배경',
+        hint: '하나 선택',
+        tags: ['깔끔한 단색 배경', '사무실 배경', '스튜디오 배경', '야외 자연 배경', '브랜드 맞춤 배경', '초록색 배경 (크로마키)']
+      },
+      {
+        id: 'video_settings', type: 'select', icon: '⚙️', title: '영상 설정',
+        hint: '',
+        selects: [
+          { id: 'hg_ratio', label: '비율', options: ['16:9 (가로)', '9:16 (세로)', '1:1 (정방형)'] },
+          { id: 'hg_dur', label: '길이', options: ['30초 미만', '30~60초', '1~3분', '3분 이상'] },
+          { id: 'hg_quality', label: '화질', options: ['1080p (고화질)', '4K (Avatar IV 프리미엄)'] }
+        ]
+      },
+      {
+        id: 'caption', type: 'tags', icon: '💬', title: '자막·편집 옵션',
+        hint: '여러 개 선택',
+        tags: ['AI 자막 자동 생성', 'B-roll 자동 삽입', '배경 음악 추가', '로고·워터마크', '소셜미디어 직접 공유', 'SCORM 교육 패키지']
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.video_goal?.length) parts.push('[목적] ' + data.video_goal.join(', '));
+      if (data.avatar_type?.length) parts.push('[아바타 종류] ' + data.avatar_type[0]);
+      if (data.avatar_desc) parts.push('[아바타 모습] ' + data.avatar_desc);
+      if (data.script) parts.push('[스크립트]\n' + data.script);
+      if (data.tone?.length) parts.push('[말투] ' + data.tone.join(', '));
+      if (data.motion_prompt) parts.push('[동작 지시] ' + data.motion_prompt);
+      if (data.voice_desc) parts.push('[목소리] ' + data.voice_desc);
+      if (data.language?.length) parts.push('[언어] ' + data.language.join(', '));
+      if (data.background?.length) parts.push('[배경] ' + data.background[0]);
+      let settings = [];
+      if (data.hg_ratio) settings.push(data.hg_ratio);
+      if (data.hg_dur) settings.push(data.hg_dur);
+      if (data.hg_quality) settings.push(data.hg_quality);
+      if (settings.length) parts.push('[설정] ' + settings.join(' | '));
+      if (data.caption?.length) parts.push('[편집 옵션] ' + data.caption.join(', '));
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      const video_goal = translateTags(getTagsWithCustom('video_goal'));
+      if (video_goal.length) parts.push('[Goal] ' + video_goal.join(', '));
+      const avatar_type = translateTags(getTagsWithCustom('avatar_type'));
+      if (avatar_type.length) parts.push('[Avatar] ' + avatar_type[0]);
+      if (data.avatar_desc) parts.push('[Avatar appearance] ' + data.avatar_desc);
+      if (data.script) parts.push('[Script]\n' + data.script);
+      const tone = translateTags(getTagsWithCustom('tone'));
+      if (tone.length) parts.push('[Tone] ' + tone.join(', '));
+      if (data.motion_prompt) parts.push('[Motion Prompt] ' + data.motion_prompt);
+      if (data.voice_desc) parts.push('[Voice] ' + data.voice_desc);
+      const language = translateTags(getTagsWithCustom('language'));
+      if (language.length) parts.push('[Language] ' + language.join(', '));
+      const background = translateTags(getTagsWithCustom('background'));
+      if (background.length) parts.push('[Background] ' + background[0]);
+      let settings = [];
+      if (data.hg_ratio) settings.push(data.hg_ratio);
+      if (data.hg_dur) settings.push(data.hg_dur);
+      if (data.hg_quality) settings.push(data.hg_quality);
+      if (settings.length) parts.push('[Settings] ' + settings.join(' | '));
+      const caption = translateTags(getTagsWithCustom('caption'));
+      if (caption.length) parts.push('[Options] ' + caption.join(', '));
+      return parts.filter(Boolean).join('\n');
+    }
+  },
+
+  veo: {
+    name: 'Google Veo 3.1',
+    tips: '<strong>Veo 3.1 팁</strong> — 영상과 소리를 동시에 만드는 구글의 최신 AI예요. 4~8초 클립, 720p/1080p 지원. 대사는 따옴표로 감싸고, "Audio:" 섹션을 따로 작성하세요. 카메라 용어(dolly, crane 등)를 그대로 써도 잘 알아들어요.',
+    fields: [
+      {
+        id: 'subject', type: 'textarea', icon: '👤', title: '나오는 대상',
+        example: '60대 노인 어부, 파란 털모자, 파이프 담배를 들고 / A weathered fisherman, 60s, blue knit hat, pipe in hand',
+        hint: '외모·특징 상세하게'
+      },
+      {
+        id: 'action', type: 'textarea', icon: '🎬', title: '하는 행동',
+        example: '파이프로 거친 바다를 가리키며 천천히 말한다 / gesturing with pipe toward the churning sea, speaking slowly',
+        hint: '동작·상태 묘사'
+      },
+      {
+        id: 'context', type: 'textarea', icon: '🌍', title: '배경 / 환경',
+        example: '낡은 어선 갑판 위, 잿빛 하늘, 새벽의 북대서양 / weathered fishing boat deck, overcast sky, North Atlantic at dawn',
+        hint: '장소·시간대·날씨·분위기'
+      },
+      {
+        id: 'shot_type', type: 'tags', icon: '📐', title: '화면 크기',
+        hint: '하나 선택 권장',
+        tags: ['아주 가까이 (Extreme close-up)', '얼굴 가득 (Close-up)', '상반신 (Medium)', '전신+배경 (Wide)', '아주 넓게 (Extreme wide)', '기울어진 각도 (Dutch angle)', '주인공 시점 (POV)', '위에서 내려다보기', '밑에서 올려다보기', '전체 환경 보여주기 (Establishing)']
+      },
+      {
+        id: 'camera_move', type: 'tags', icon: '🎥', title: '카메라 움직임',
+        hint: '여러 개 선택 가능',
+        tags: ['천천히 당기기 (Slow dolly forward)', '천천히 멀어지기', '부드럽게 좌로 이동', '부드럽게 우로 이동', '크레인 아래로 내려가기', '크레인 위로 올라가기', '흔들리며 따라가기', '완전 고정', '주변 돌기 (Orbit)', '밑에서 올리며 당기기', '180도 아크 회전']
+      },
+      {
+        id: 'style', type: 'tags', icon: '🎨', title: '영상 스타일',
+        hint: '여러 개 선택 가능',
+        tags: ['영화 같은 (Cinematic)', '35mm 필름 느낌', '와이드스크린 (Anamorphic)', 'IMAX 8K', '일본 애니메이션풍', '픽사 3D 애니메이션풍', '점토 인형풍 (Claymation)', '셀 쉐이딩 애니메이션', '사진처럼 사실적', '수채화 애니메이션', '인형 애니메이션 (Stop-motion)', '다큐멘터리풍']
+      },
+      {
+        id: 'lighting', type: 'tags', icon: '💡', title: '조명 느낌',
+        hint: '여러 개 선택 가능',
+        tags: ['황금빛 역광', '안개를 가르는 빛줄기', '숲 사이 빛 반짝임', '형광등 강한 빛', '빗물 위 네온 반사', '촛불 빛', '달빛', '스튜디오 소프트박스', '신의 빛줄기', '뒤 테두리 조명']
+      },
+      {
+        id: 'dialogue', type: 'textarea', icon: '💬', title: '대사 입력 (Veo 3 전용 기능)',
+        example: '"이 바다는, 거칠고 길들여지지 않는 힘이야." — 어부가 굵은 목소리로 / The fisherman says in a gravelly voice: "This ocean, it\'s a wild untamed force."',
+        hint: '따옴표 안에 대사 | 목소리 특징 함께 적기'
+      },
+      {
+        id: 'audio', type: 'textarea', icon: '🔊', title: '소리 지시 (Veo 3 전용 기능)',
+        example: 'Audio: 파도 소리, 갈매기 울음, 먼 곳의 안개 경보음, 바람 소리 / Audio: waves crashing, seagulls calling, distant foghorn, wind howling',
+        hint: '"Audio:" 또는 "SFX:"로 시작 | 환경음·효과음·음악 분리해서 적기'
+      },
+      {
+        id: 'negative', type: 'input', icon: '🚫', title: '없애고 싶은 요소',
+        example: 'watermark, text overlay, blurry, low quality / 워터마크, 글자, 흐림, 저화질',
+        hint: '단어로 나열 ("no"나 "없이" 형태는 쓰지 말 것)'
+      },
+      {
+        id: 'veo_params', type: 'select', icon: '⚙️', title: '파라미터',
+        hint: '',
+        selects: [
+          { id: 'veo_dur', label: '클립 길이', options: ['4초', '6초', '8초'] },
+          { id: 'veo_res', label: '해상도', options: ['720p', '1080p'] },
+          { id: 'veo_ratio', label: '비율', options: ['16:9 (가로)', '9:16 (세로)', '1:1 (정방형)'] }
+        ]
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.shot_type?.length) parts.push('화면: ' + data.shot_type.join(', '));
+      if (data.subject) parts.push('대상: ' + data.subject);
+      if (data.action) parts.push('행동: ' + data.action);
+      if (data.context) parts.push('배경: ' + data.context);
+      if (data.camera_move?.length) parts.push('카메라: ' + data.camera_move.join(', '));
+      if (data.lighting?.length) parts.push('조명: ' + data.lighting.join(', '));
+      if (data.style?.length) parts.push('스타일: ' + data.style.join(', '));
+      if (data.dialogue) parts.push('대사: ' + data.dialogue);
+      if (data.audio) parts.push(data.audio.startsWith('Audio:') || data.audio.startsWith('SFX:') ? data.audio : 'Audio: ' + data.audio);
+      let params = [];
+      if (data.veo_dur) params.push(data.veo_dur);
+      if (data.veo_res) params.push(data.veo_res);
+      if (data.veo_ratio) params.push(data.veo_ratio);
+      if (params.length) parts.push('[' + params.join(' | ') + ']');
+      if (data.negative) parts.push('제외: ' + data.negative);
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      const shot_type = translateTags(getTagsWithCustom('shot_type'));
+      if (shot_type.length) parts.push(shot_type.join(', '));
+      if (data.subject) parts.push(data.subject);
+      if (data.action) parts.push(data.action);
+      if (data.context) parts.push(data.context);
+      const camera_move = translateTags(getTagsWithCustom('camera_move'));
+      if (camera_move.length) parts.push('Camera: ' + camera_move.join(', '));
+      const lighting = translateTags(getTagsWithCustom('lighting'));
+      if (lighting.length) parts.push('Lighting: ' + lighting.join(', '));
+      const style = translateTags(getTagsWithCustom('style'));
+      if (style.length) parts.push(style.join(', '));
+      if (data.dialogue) parts.push(data.dialogue);
+      if (data.audio) parts.push(data.audio.startsWith('Audio:') || data.audio.startsWith('SFX:') ? data.audio : 'Audio: ' + data.audio);
+      let params = [];
+      if (data.veo_dur) params.push(data.veo_dur);
+      if (data.veo_res) params.push(data.veo_res);
+      if (data.veo_ratio) params.push(data.veo_ratio);
+      if (params.length) parts.push('[' + params.join(' | ') + ']');
+      if (data.negative) parts.push('Negative: ' + data.negative);
+      return parts.filter(Boolean).join(', ');
+    }
+  },
+
+  capcut: {
+    name: 'CapCut AI',
+    tips: '<strong>CapCut AI 팁</strong> — 숏폼 소셜미디어 영상에 최적화된 올인원 도구예요. 스크립트를 먼저 입력하면 AI가 영상·자막·배경음악을 자동으로 만들어줘요. Sora 2·Veo 3.1 모델도 내장되어 있어요.',
+    fields: [
+      {
+        id: 'video_type', type: 'tags', icon: '📱', title: '영상 종류',
+        hint: '하나 선택',
+        tags: ['TikTok 쇼츠', 'Instagram Reels', 'YouTube Shorts', 'YouTube 일반 영상', '광고·프로모 영상', '교육 튜토리얼', '뉴스 업데이트', '제품 소개', '브이로그']
+      },
+      {
+        id: 'topic', type: 'textarea', icon: '💡', title: '영상 주제 / 아이디어',
+        example: 'TikTok 팔로워 10만 달성을 위한 5가지 전략 (초보자용, 한국 10~20대 대상)\n초보자를 위한 파이썬 for문 5분 완성',
+        hint: '플랫폼·목적·대상을 포함해서 구체적으로'
+      },
+      {
+        id: 'script', type: 'textarea', icon: '📝', title: '스크립트 / 핵심 내용',
+        example: '[훅] 팔로워가 안 늘어서 고민이신가요? 오늘 이 5가지만 기억하세요!\n[본문1] 첫째, 골든타임 포스팅 — 오후 6~9시가 가장 노출이 잘 돼요.\n[본문2] 둘째, 첫 3초가 전부예요. 충격적인 문장이나 질문으로 시작하세요.\n[마무리] 도움이 됐다면 팔로우 눌러주세요!',
+        hint: '훅(Hook) → 본문 → 마무리 구조 권장'
+      },
+      {
+        id: 'visual_style', type: 'tags', icon: '🎨', title: '영상 분위기',
+        hint: '하나 선택',
+        tags: ['사실적인 영상 (Realistic)', '카툰 3D', '동화 같은 (Whimsical)', '영화 같은 (Cinematic)', '뉴스 스타일', '기업·비즈니스 깔끔한', '애니메이션', '스케치풍']
+      },
+      {
+        id: 'avatar_use', type: 'tags', icon: '🧑', title: 'AI 아바타 사용 여부',
+        hint: '하나 선택',
+        tags: ['기본 AI 아바타 사용', '내 아바타 클론 사용', '아바타 없음 (영상+자막만)', 'UGC 스타일 아바타', '캐릭터 애니메이션']
+      },
+      {
+        id: 'voiceover', type: 'tags', icon: '🎙', title: '목소리 설정',
+        hint: '여러 개 선택',
+        tags: ['AI 남성 목소리', 'AI 여성 목소리', '한국어 자연스러운', '영어 네이티브', '활기차고 에너지 넘치게', '차분하고 전문적으로', '빠르게', '천천히 또렷하게']
+      },
+      {
+        id: 'music', type: 'tags', icon: '🎵', title: '배경 음악 분위기',
+        hint: '하나 선택',
+        tags: ['신나고 에너지 넘치는', '여유롭고 편안한', '깔끔한 기업 느낌', '감동적이고 희망찬', '긴장감 있는', '밝고 재미있는', '웅장하고 감성적인', '음악 없음']
+      },
+      {
+        id: 'caption_style', type: 'tags', icon: '💬', title: '자막 스타일',
+        hint: '여러 개 선택',
+        tags: ['키워드 강조 자막', '일반 자막', '움직이는 자막', '이모지 포함 자막', '하단 고정 자막', '자막 없음']
+      },
+      {
+        id: 'capcut_settings', type: 'select', icon: '⚙️', title: '영상 설정',
+        hint: '',
+        selects: [
+          { id: 'cc_ratio', label: '비율', options: ['9:16 (세로)', '16:9 (가로)', '1:1 (정방형)'] },
+          { id: 'cc_dur', label: '길이', options: ['15초 미만', '15~30초', '30~60초', '60~90초', '90초 이상'] },
+          { id: 'cc_model', label: 'AI 모델', options: ['자동 선택', 'Sora 2', 'Veo 3.1', 'Video 4.0', 'Video 3.0'] }
+        ]
+      },
+      {
+        id: 'effect', type: 'tags', icon: '✨', title: '편집 효과 요청',
+        hint: '여러 개 선택',
+        tags: ['빠른 컷 편집', '슬로우모션 구간', '텍스트 애니메이션', '스티커·이모지', '필터·색감 보정', '장면 전환 효과', '화면 확대 강조', '전후 분할 화면']
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.video_type?.length) parts.push('영상 종류: ' + data.video_type[0]);
+      if (data.topic) parts.push('주제: ' + data.topic);
+      if (data.visual_style?.length) parts.push('스타일: ' + data.visual_style[0]);
+      if (data.script) parts.push('스크립트:\n' + data.script);
+      if (data.avatar_use?.length) parts.push('아바타: ' + data.avatar_use[0]);
+      if (data.voiceover?.length) parts.push('목소리: ' + data.voiceover.join(', '));
+      if (data.music?.length) parts.push('배경음악: ' + data.music[0]);
+      if (data.caption_style?.length) parts.push('자막: ' + data.caption_style.join(', '));
+      let settings = [];
+      if (data.cc_ratio) settings.push(data.cc_ratio);
+      if (data.cc_dur) settings.push(data.cc_dur);
+      if (data.cc_model && data.cc_model !== '자동 선택') settings.push('모델: ' + data.cc_model);
+      if (settings.length) parts.push('설정: ' + settings.join(' | '));
+      if (data.effect?.length) parts.push('편집 효과: ' + data.effect.join(', '));
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      const video_type = translateTags(getTagsWithCustom('video_type'));
+      if (video_type.length) parts.push('Video type: ' + video_type[0]);
+      if (data.topic) parts.push('Topic: ' + data.topic);
+      const visual_style = translateTags(getTagsWithCustom('visual_style'));
+      if (visual_style.length) parts.push('Style: ' + visual_style[0]);
+      if (data.script) parts.push('Script:\n' + data.script);
+      const avatar_use = translateTags(getTagsWithCustom('avatar_use'));
+      if (avatar_use.length) parts.push('Avatar: ' + avatar_use[0]);
+      const voiceover = translateTags(getTagsWithCustom('voiceover'));
+      if (voiceover.length) parts.push('Voiceover: ' + voiceover.join(', '));
+      const music = translateTags(getTagsWithCustom('music'));
+      if (music.length) parts.push('Music: ' + music[0]);
+      const caption_style = translateTags(getTagsWithCustom('caption_style'));
+      if (caption_style.length) parts.push('Captions: ' + caption_style.join(', '));
+      let settings = [];
+      if (data.cc_ratio) settings.push(data.cc_ratio);
+      if (data.cc_dur) settings.push(data.cc_dur);
+      if (data.cc_model && data.cc_model !== '자동 선택') settings.push('Model: ' + data.cc_model);
+      if (settings.length) parts.push('Settings: ' + settings.join(' | '));
+      const effect = translateTags(getTagsWithCustom('effect'));
+      if (effect.length) parts.push('Effects: ' + effect.join(', '));
+      return parts.filter(Boolean).join('\n');
+    }
+  },
+
+  invideo: {
+    name: 'InVideo AI',
+    tips: '<strong>InVideo AI v3.0 팁</strong> — 프롬프트 하나로 스크립트·영상·목소리·자막·음악을 모두 자동 생성해요. Sora 2와 Veo 3.1 모두 내장. "Magic Box"에 텍스트 명령으로 수정할 수 있어요 (예: "3번 장면 삭제", "인트로 추가").',
+    fields: [
+      {
+        id: 'inv_type', type: 'tags', icon: '🎬', title: '영상 종류',
+        hint: '하나 선택',
+        tags: ['소셜미디어 쇼츠', 'YouTube 일반 영상', '마케팅·광고', '제품 데모·소개', '교육·설명 영상', '뉴스·공지 영상', '자연스러운 UGC 추천 영상', '얼굴 없는 채널용', 'AI 시네마틱 필름', '스토리보드 시각화']
+      },
+      {
+        id: 'inv_prompt', type: 'textarea', icon: '💡', title: '핵심 프롬프트 (자유롭게 써도 OK)',
+        example: 'AI가 마케팅을 어떻게 바꾸고 있는지 소규모 사업주를 위해 2분짜리 영상으로 만들어줘. 친근한 말투, 통계와 사례 포함, 25~40세 창업가 대상.',
+        hint: '길게 자세히 쓸수록 결과가 좋아져요 | 한국어 OK'
+      },
+      {
+        id: 'audience', type: 'input', icon: '👥', title: '보는 사람 (타겟)',
+        example: '25~35세 직장인, 마케팅에 관심 있는 소규모 사업주, IT 입문자',
+        hint: '나이·관심사·직업 등 구체적으로'
+      },
+      {
+        id: 'platform', type: 'tags', icon: '📱', title: '올릴 플랫폼',
+        hint: '하나 선택',
+        tags: ['YouTube', 'TikTok', 'Instagram Reels', 'Facebook', 'LinkedIn', 'Twitter/X', '웹사이트 삽입', '이메일 뉴스레터']
+      },
+      {
+        id: 'appearance', type: 'tags', icon: '🎨', title: '영상 스타일',
+        hint: '하나 선택',
+        tags: ['AI 생성 영상 (Veo 3.1)', 'AI 생성 영상 (Sora 2)', '스톡 영상 믹스', 'AI 애니메이션', 'AI 아바타 강사', '실사+그래픽 믹스', 'UGC 스타일']
+      },
+      {
+        id: 'cta', type: 'input', icon: '📣', title: '마지막 행동 유도 (CTA)',
+        example: '구독과 좋아요 눌러주세요! / 지금 사이트를 방문해보세요! / 댓글에 "YES" 남겨주세요!',
+        hint: '영상 끝 부분에 넣을 말'
+      },
+      {
+        id: 'inv_voice', type: 'tags', icon: '🎙', title: '목소리 설정',
+        hint: '여러 개 선택',
+        tags: ['남성 목소리', '여성 목소리', '한국어', '영어 (미국 억양)', '영어 (영국 억양)', '빠르게', '천천히', '활기차게', '차분하게', '내 목소리 복제 (AI Twins)']
+      },
+      {
+        id: 'inv_music', type: 'tags', icon: '🎵', title: '배경 음악',
+        hint: '하나 선택',
+        tags: ['신나는 일렉트로닉', '깔끔한 기업 느낌', '감동적이고 희망찬', '묵직하고 드라마틱', '여유롭고 편안한', '밝고 귀여운', '음악 없음']
+      },
+      {
+        id: 'magic_box', type: 'textarea', icon: '🪄', title: 'Magic Box 편집 명령 (미리 작성)',
+        example: '인트로를 더 강렬하게 바꿔줘\n3번 장면 삭제해줘\n배경음악을 더 밝게 바꿔줘\n한국어 자막 추가해줘',
+        hint: '생성 후 수정할 내용을 미리 적어두세요 (텍스트 명령)'
+      },
+      {
+        id: 'inv_settings', type: 'select', icon: '⚙️', title: '영상 설정',
+        hint: '',
+        selects: [
+          { id: 'inv_dur', label: '길이', options: ['30초 미만', '30~60초', '1~2분', '2~5분', '5~10분'] },
+          { id: 'inv_ratio', label: '비율', options: ['16:9 (가로)', '9:16 (세로)', '1:1 (정방형)'] },
+          { id: 'inv_res', label: '해상도', options: ['1080p HD', '4K (선택 모델)'] }
+        ]
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.inv_type?.length) parts.push('영상 종류: ' + data.inv_type[0]);
+      if (data.inv_prompt) parts.push('프롬프트:\n' + data.inv_prompt);
+      if (data.audience) parts.push('타겟 시청자: ' + data.audience);
+      if (data.platform?.length) parts.push('플랫폼: ' + data.platform[0]);
+      if (data.appearance?.length) parts.push('영상 스타일: ' + data.appearance[0]);
+      if (data.cta) parts.push('마무리 멘트: ' + data.cta);
+      if (data.inv_voice?.length) parts.push('목소리: ' + data.inv_voice.join(', '));
+      if (data.inv_music?.length) parts.push('배경음악: ' + data.inv_music[0]);
+      let settings = [];
+      if (data.inv_dur) settings.push(data.inv_dur);
+      if (data.inv_ratio) settings.push(data.inv_ratio);
+      if (data.inv_res) settings.push(data.inv_res);
+      if (settings.length) parts.push('설정: ' + settings.join(' | '));
+      if (data.magic_box) parts.push('Magic Box 명령:\n' + data.magic_box);
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      const inv_type = translateTags(getTagsWithCustom('inv_type'));
+      if (inv_type.length) parts.push('Video type: ' + inv_type[0]);
+      if (data.inv_prompt) parts.push('Prompt:\n' + data.inv_prompt);
+      if (data.audience) parts.push('Target audience: ' + data.audience);
+      const platform = translateTags(getTagsWithCustom('platform'));
+      if (platform.length) parts.push('Platform: ' + platform[0]);
+      const appearance = translateTags(getTagsWithCustom('appearance'));
+      if (appearance.length) parts.push('Visual style: ' + appearance[0]);
+      if (data.cta) parts.push('CTA: ' + data.cta);
+      const inv_voice = translateTags(getTagsWithCustom('inv_voice'));
+      if (inv_voice.length) parts.push('Voiceover: ' + inv_voice.join(', '));
+      const inv_music = translateTags(getTagsWithCustom('inv_music'));
+      if (inv_music.length) parts.push('Music: ' + inv_music[0]);
+      let settings = [];
+      if (data.inv_dur) settings.push(data.inv_dur);
+      if (data.inv_ratio) settings.push(data.inv_ratio);
+      if (data.inv_res) settings.push(data.inv_res);
+      if (settings.length) parts.push('Settings: ' + settings.join(' | '));
+      if (data.magic_box) parts.push('Magic Box commands:\n' + data.magic_box);
+      return parts.filter(Boolean).join('\n');
+    }
+  },
+
+  deevid: {
+    name: 'DeeVid AI',
+    tips: '<strong>DeeVid AI 팁</strong> — Veo3, Kling, Sora를 상황에 맞게 자동으로 골라주는 멀티모델 AI예요. 광고·소셜 클립에 특화되어 있어요. "처음 장면"과 "끝 장면"을 지정하면 그 사이를 AI가 채워줘요.',
+    fields: [
+      {
+        id: 'dv_usecase', type: 'tags', icon: '🎯', title: '사용 목적',
+        hint: '하나 선택',
+        tags: ['TikTok/Reels 광고', '제품 움직임 영상 (이커머스)', 'Instagram 스토리', '브랜드 홍보 클립', 'AI 아바타 영상', '여러 장면 이어지는 스토리', '영상 스타일 변환', '추억 영상 (사진→영상)']
+      },
+      {
+        id: 'input_type', type: 'tags', icon: '📥', title: '입력 방법',
+        hint: '하나 선택',
+        tags: ['글로 묘사 (텍스트→영상)', '이미지를 영상으로 (Image to Video)', '여러 이미지 이어붙이기', '기존 영상 스타일 바꾸기', '처음·끝 장면 지정 (Start-to-End)', 'AI 입모양 싱크 (사진+목소리)']
+      },
+      {
+        id: 'dv_prompt', type: 'textarea', icon: '📝', title: '영상 묘사 (프롬프트)',
+        example: '하얀 운동화가 유리 받침대 위에서 천천히 회전한다. 스튜디오 조명, 제품 중심 촬영, 영화 같은 클로즈업, 반짝임 효과, 4K 고화질 / A sleek white sneaker rotating on a glass platform, studio lighting, cinematic close-up with sparkle effect, 4K',
+        hint: '제품·장면을 구체적으로 묘사'
+      },
+      {
+        id: 'dv_style', type: 'tags', icon: '🎨', title: '영상 스타일',
+        hint: '하나 선택',
+        tags: ['영화 같은 사실적', '애니메이션/지브리풍', '빈티지 필름', '네온 사이버펑크', '깔끔한 기업 느낌', '수채화 아트', '어둡고 극적인', '360° 전환 효과', '곱슬머리 효과', '안아주기 효과']
+      },
+      {
+        id: 'start_frame', type: 'textarea', icon: '🎬', title: '처음 장면 묘사 (Start Frame)',
+        example: '흰 대리석 위 향수병 위에서 내려다본 모습, 자연광 / Perfume bottle on white marble, top-down view, natural morning light',
+        hint: 'Start-to-End Frame 기능 사용할 때'
+      },
+      {
+        id: 'end_frame', type: 'textarea', icon: '🏁', title: '끝 장면 묘사 (End Frame)',
+        example: '보케 배경, 화려한 클로즈업, 따뜻한 황금 조명, 라이프스타일 느낌 / Bokeh background, glamorous close-up, warm golden light, lifestyle feel',
+        hint: 'AI가 두 장면 사이를 자연스럽게 채워줘요'
+      },
+      {
+        id: 'dv_model', type: 'tags', icon: '🤖', title: 'AI 모델 선택',
+        hint: '하나 선택 (자동 권장)',
+        tags: ['자동으로 최적 모델 선택', 'Veo 3 (최고 품질)', 'Kling (움직임·모션 강점)', 'Sora (자연어 이해 강점)']
+      },
+      {
+        id: 'consistency', type: 'tags', icon: '🔗', title: '여러 장면 일관성 설정',
+        hint: '여러 개 선택',
+        tags: ['같은 캐릭터 유지', '같은 제품 외관 유지', '같은 조명·색감 유지', '같은 스타일 유지', '브랜드 색상 팔레트 적용']
+      },
+      {
+        id: 'dv_audio', type: 'tags', icon: '🔊', title: '소리 설정',
+        hint: '여러 개 선택',
+        tags: ['AI 배경음악 생성', '목소리 내레이션 추가', 'AI 입모양 싱크', '사운드 효과', '잔잔한 배경음', '소리 없음']
+      },
+      {
+        id: 'dv_settings', type: 'select', icon: '⚙️', title: '출력 설정',
+        hint: '',
+        selects: [
+          { id: 'dv_dur', label: '길이', options: ['5초 미만', '5~10초', '10~30초', '30~60초'] },
+          { id: 'dv_ratio', label: '비율', options: ['9:16 (세로)', '16:9 (가로)', '1:1 (정방형)'] },
+          { id: 'dv_res', label: '해상도', options: ['1080p HD', '4K'] }
+        ]
+      },
+      {
+        id: 'dv_negative', type: 'input', icon: '🚫', title: '없애고 싶은 요소',
+        example: 'watermark, blurry, low quality, distorted / 워터마크, 흐림, 저화질, 왜곡',
+        hint: '안 나왔으면 하는 것'
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.dv_usecase?.length) parts.push('목적: ' + data.dv_usecase[0]);
+      if (data.input_type?.length) parts.push('입력 방법: ' + data.input_type[0]);
+      if (data.dv_prompt) parts.push('영상 묘사: ' + data.dv_prompt);
+      if (data.dv_style?.length) parts.push('스타일: ' + data.dv_style[0]);
+      if (data.start_frame) parts.push('처음 장면: ' + data.start_frame);
+      if (data.end_frame) parts.push('끝 장면: ' + data.end_frame);
+      if (data.dv_model?.length && data.dv_model[0] !== '자동으로 최적 모델 선택') parts.push('모델: ' + data.dv_model[0]);
+      if (data.consistency?.length) parts.push('일관성 유지: ' + data.consistency.join(', '));
+      if (data.dv_audio?.length) parts.push('소리: ' + data.dv_audio.join(', '));
+      let settings = [];
+      if (data.dv_dur) settings.push(data.dv_dur);
+      if (data.dv_ratio) settings.push(data.dv_ratio);
+      if (data.dv_res) settings.push(data.dv_res);
+      if (settings.length) parts.push('설정: ' + settings.join(' | '));
+      if (data.dv_negative) parts.push('제외: ' + data.dv_negative);
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      const dv_usecase = translateTags(getTagsWithCustom('dv_usecase'));
+      if (dv_usecase.length) parts.push('Use case: ' + dv_usecase[0]);
+      const input_type = translateTags(getTagsWithCustom('input_type'));
+      if (input_type.length) parts.push('Input: ' + input_type[0]);
+      if (data.dv_prompt) parts.push('Prompt: ' + data.dv_prompt);
+      const dv_style = translateTags(getTagsWithCustom('dv_style'));
+      if (dv_style.length) parts.push('Style: ' + dv_style[0]);
+      if (data.start_frame) parts.push('Start frame: ' + data.start_frame);
+      if (data.end_frame) parts.push('End frame: ' + data.end_frame);
+      const dv_model = translateTags(getTagsWithCustom('dv_model'));
+      if (dv_model.length && dv_model[0] !== 'auto select best model') parts.push('Model: ' + dv_model[0]);
+      const consistency = translateTags(getTagsWithCustom('consistency'));
+      if (consistency.length) parts.push('Consistency: ' + consistency.join(', '));
+      const dv_audio = translateTags(getTagsWithCustom('dv_audio'));
+      if (dv_audio.length) parts.push('Audio: ' + dv_audio.join(', '));
+      let settings = [];
+      if (data.dv_dur) settings.push(data.dv_dur);
+      if (data.dv_ratio) settings.push(data.dv_ratio);
+      if (data.dv_res) settings.push(data.dv_res);
+      if (settings.length) parts.push('Settings: ' + settings.join(' | '));
+      if (data.dv_negative) parts.push('Negative: ' + data.dv_negative);
+      return parts.filter(Boolean).join('\n');
+    }
+  },
+
+  general: {
+    name: '일반 (범용)',
+    tips: '<strong>범용 구조 팁</strong> — 어떤 AI 영상 도구에도 사용 가능한 범용 프롬프트예요. 각 항목을 채우면 잘 정리된 프롬프트가 완성돼요.',
+    fields: [
+      {
+        id: 'subject', type: 'textarea', icon: '👤', title: '나오는 주인공 / 물체',
+        example: '30대 여성, 검은 코트 착용, 짧은 단발머리, 차분한 표정\n귀여운 강아지, 황금색 리트리버, 목에 빨간 스카프',
+        hint: '외모·특징 구체적으로'
+      },
+      {
+        id: 'action', type: 'textarea', icon: '🎬', title: '하는 행동 / 상황',
+        example: '비가 내리는 야간 도심 거리를 우산 없이 걷고 있다\n공원 벤치에 앉아 책을 읽으며 미소 짓고 있다',
+        hint: '무엇을 하고 있는가'
+      },
+      {
+        id: 'location', type: 'input', icon: '🌍', title: '장소',
+        example: '도쿄 시부야 교차로 / 뉴욕 중앙역 / 제주도 해변',
+        hint: ''
+      },
+      {
+        id: 'time_weather', type: 'tags', icon: '🕐', title: '시간대 & 날씨',
+        hint: '여러 개 선택',
+        tags: ['새벽', '일출', '아침', '낮', '오후', '황혼', '저녁', '밤', '맑음', '흐림', '안개', '비', '눈', '폭풍', '황금빛 노을']
+      },
+      {
+        id: 'shot', type: 'tags', icon: '📐', title: '화면 구도 크기',
+        hint: '하나 선택',
+        tags: ['아주 가까이', '얼굴 가득 (클로즈업)', '상반신', '전신+배경 (와이드)', '하늘에서 내려다보기', '드론 공중 촬영', '주인공 시점', '밑에서 올려다보기', '위에서 내려다보기', '어깨 너머로']
+      },
+      {
+        id: 'camera_move', type: 'tags', icon: '🎥', title: '카메라 움직임',
+        hint: '여러 개 선택',
+        tags: ['고정', '천천히 당기기', '천천히 멀어지기', '좌우 이동', '위로 기울이기', '손들고 흔들리는', '따라가기', '주변 돌기', '앞으로 당기기', '뒤로 멀어지기']
+      },
+      {
+        id: 'style', type: 'tags', icon: '🎨', title: '영상 스타일',
+        hint: '여러 개 선택',
+        tags: ['영화 같은', '다큐멘터리', '뮤직비디오', '광고 영상', '애니메이션', '지브리풍', '웨스 앤더슨풍', '필름 입자감', '흑백', '빈티지', '사진처럼 사실적', '몽환적']
+      },
+      {
+        id: 'lighting', type: 'tags', icon: '💡', title: '조명',
+        hint: '여러 개 선택',
+        tags: ['황금빛 노을', '파란 해질녘', '네온 조명', '촛불 빛', '스튜디오 조명', '역광', '뒤 테두리 조명', '안개 빛줄기', '달빛', '자연광']
+      },
+      {
+        id: 'mood', type: 'tags', icon: '🌊', title: '전체 분위기',
+        hint: '여러 개 선택',
+        tags: ['웅장하고 장대한', '평화롭고 고요한', '미스터리한', '로맨틱한', '긴장되는', '슬프고 감성적인', '밝고 경쾌한', '으스스한', '화려하고 고급스러운', '향수 어린', '에너지 넘치는', '따뜻하고 아늑한']
+      },
+      {
+        id: 'duration', type: 'select', icon: '⏱', title: '영상 설정',
+        hint: '',
+        selects: [
+          { id: 'dur', label: '길이', options: ['미지정', '4초', '5초', '8초', '10초', '15초', '20초'] },
+          { id: 'speed', label: '속도', options: ['보통', '슬로우 모션', '타임랩스'] },
+          { id: 'ratio', label: '비율', options: ['16:9 (가로)', '9:16 (세로)', '1:1 (정방형)'] }
+        ]
+      },
+      {
+        id: 'quality', type: 'tags', icon: '⭐', title: '품질 키워드',
+        hint: '',
+        tags: ['4K 초고화질', '사진처럼 사실적', '디테일 풍부', '선명하고 날카로운', '전문 촬영 수준', '영화제 수상작 느낌', '최고 품질']
+      },
+      {
+        id: 'extra', type: 'textarea', icon: '✏️', title: '추가로 넣고 싶은 내용',
+        example: '배경을 흐리게 / 텍스트 없이 / 고화질 사실적 표현 / 음악 없이',
+        hint: '위 항목에 없는 내용 자유롭게'
+      },
+      ...DIALOGUE_FIELDS
+    ],
+    buildKo(data) {
+      let parts = [];
+      if (data.subject) parts.push('주인공: ' + data.subject);
+      if (data.action) parts.push('행동: ' + data.action);
+      let loc = data.location || '';
+      let tw = data.time_weather?.join(', ') || '';
+      if (loc && tw) parts.push('배경: ' + loc + ', ' + tw);
+      else if (loc) parts.push('배경: ' + loc);
+      else if (tw) parts.push('배경: ' + tw);
+      if (data.shot?.length) parts.push('화면 구도: ' + data.shot.join(', '));
+      if (data.camera_move?.length) parts.push('카메라: ' + data.camera_move.join(', '));
+      if (data.style?.length) parts.push('스타일: ' + data.style.join(', '));
+      if (data.lighting?.length) parts.push('조명: ' + data.lighting.join(', '));
+      if (data.mood?.length) parts.push('분위기: ' + data.mood.join(', '));
+      let settings = [];
+      if (data.dur && data.dur !== '미지정') settings.push(data.dur);
+      if (data.speed && data.speed !== '보통') settings.push(data.speed);
+      if (data.ratio) settings.push(data.ratio);
+      if (settings.length) parts.push('설정: ' + settings.join(', '));
+      if (data.quality?.length) parts.push(data.quality.join(', '));
+      if (data.extra) parts.push(data.extra);
+      const dlg = buildDialogue(data); if (dlg) parts.push('\n[대화·립싱크]\n' + dlg);
+      return parts.filter(Boolean).join('\n');
+    },
+    buildEn(data) {
+      let parts = [];
+      if (data.subject) parts.push('Subject: ' + data.subject);
+      if (data.action) parts.push('Action: ' + data.action);
+      let loc = data.location || '';
+      const time_weather = translateTags(getTagsWithCustom('time_weather'));
+      let tw = time_weather.join(', ') || '';
+      if (loc && tw) parts.push('Setting: ' + loc + ', ' + tw);
+      else if (loc) parts.push('Setting: ' + loc);
+      else if (tw) parts.push('Setting: ' + tw);
+      const shot = translateTags(getTagsWithCustom('shot'));
+      if (shot.length) parts.push('Shot: ' + shot.join(', '));
+      const camera_move = translateTags(getTagsWithCustom('camera_move'));
+      if (camera_move.length) parts.push('Camera: ' + camera_move.join(', '));
+      const style = translateTags(getTagsWithCustom('style'));
+      if (style.length) parts.push('Style: ' + style.join(', '));
+      const lighting = translateTags(getTagsWithCustom('lighting'));
+      if (lighting.length) parts.push('Lighting: ' + lighting.join(', '));
+      const mood = translateTags(getTagsWithCustom('mood'));
+      if (mood.length) parts.push('Mood: ' + mood.join(', '));
+      let settings = [];
+      if (data.dur && data.dur !== '미지정') settings.push(data.dur);
+      if (data.speed && data.speed !== '보통') settings.push(data.speed);
+      if (data.ratio) settings.push(data.ratio);
+      if (settings.length) parts.push('Settings: ' + settings.join(', '));
+      const quality = translateTags(getTagsWithCustom('quality'));
+      if (quality.length) parts.push(quality.join(', '));
+      if (data.extra) parts.push(data.extra);
+      return parts.filter(Boolean).join('\n');
+    }
+  }
+};
+
+
+let currentTool = 'sora';
+let fieldData = {};
+let currentLang = 'ko';
+
+function selectTool(el) {
+  document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentTool = el.dataset.tool;
+  fieldData = {};
+  document.getElementById('output-section').classList.remove('visible');
+  renderBuilder();
+  updateTips();
+}
+
+function updateTips() {
+  document.getElementById('tips-text').innerHTML = TOOLS[currentTool].tips;
+}
+
+function renderBuilder() {
+  const builder = document.getElementById('builder');
+  const tool = TOOLS[currentTool];
+  builder.innerHTML = '';
+
+  tool.fields.forEach(field => {
+    const group = document.createElement('div');
+    group.className = 'field-group';
+
+    let headerHTML = `<div class="field-header">
+      <span class="field-icon">${field.icon}</span>
+      <span class="field-title">${field.title}</span>
+      ${field.hint ? `<span class="field-hint">(${field.hint})</span>` : ''}
+    </div>`;
+
+    // 예시 박스 (입력 타입에만 표시)
+    let exampleHTML = '';
+    if (field.example && (field.type === 'textarea' || field.type === 'input')) {
+      const exLines = field.example.split('\n').map(l => `<span style="display:block">${l.trim()}</span>`).join('');
+      exampleHTML = `<div class="field-example"><span class="ex-label">✏ 예시</span>${exLines}</div>`;
+    }
+
+    let bodyHTML = '<div class="field-body">';
+
+    if (field.type === 'textarea') {
+      bodyHTML += `<textarea class="field-textarea" id="f_${field.id}" placeholder="" oninput="setData('${field.id}', this.value)" rows="3"></textarea>`;
+    } else if (field.type === 'input') {
+      bodyHTML += `<input class="field-input" id="f_${field.id}" type="text" placeholder="" oninput="setData('${field.id}', this.value)" style="width:100%; display:block;">`;
+    } else if (field.type === 'tags') {
+      bodyHTML += `<div class="tag-row" id="tags_${field.id}">`;
+      field.tags.forEach(tag => {
+        bodyHTML += `<button class="tag" onclick="toggleTag('${field.id}', this, '${tag.replace(/'/g, "\\'")}')">${tag}</button>`;
+      });
+      bodyHTML += '</div>';
+      // 직접 입력 칸 추가
+      bodyHTML += `<div class="tag-custom-input">
+        <input type="text" id="custom_${field.id}" placeholder="✎  위에 없으면 직접 입력하세요" oninput="setCustom('${field.id}', this.value)">
+      </div>`;
+    } else if (field.type === 'select') {
+      bodyHTML += `<div class="tag-row">`;
+      field.selects.forEach(sel => {
+        bodyHTML += `<div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:11px; color:var(--text3);">${sel.label}</span>
+          <select class="field-select" onchange="setData('${sel.id}', this.value)">
+            ${sel.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>`;
+      });
+      bodyHTML += '</div>';
+    }
+
+    bodyHTML += '</div>';
+    group.innerHTML = headerHTML + exampleHTML + bodyHTML;
+    builder.appendChild(group);
+  });
+}
+
+function setData(id, val) {
+  fieldData[id] = val;
+}
+
+function setCustom(fieldId, val) {
+  // 직접 입력값을 _custom 키에 저장
+  fieldData[fieldId + '_custom'] = val;
+}
+
+function toggleTag(fieldId, btn, value) {
+  if (!fieldData[fieldId]) fieldData[fieldId] = [];
+  btn.classList.toggle('selected');
+  if (btn.classList.contains('selected')) {
+    fieldData[fieldId].push(value);
+  } else {
+    fieldData[fieldId] = fieldData[fieldId].filter(v => v !== value);
+  }
+}
+
+// 태그 + 직접입력을 합쳐서 반환
+function getTagsWithCustom(fieldId) {
+  const tags = fieldData[fieldId] || [];
+  const custom = fieldData[fieldId + '_custom'];
+  if (custom && custom.trim()) {
+    return [...tags, custom.trim()];
+  }
+  return tags;
+}
+
+function generatePrompt() {
+  // read textarea/input values
+  TOOLS[currentTool].fields.forEach(field => {
+    if (field.type === 'textarea' || field.type === 'input') {
+      const el = document.getElementById('f_' + field.id);
+      if (el) fieldData[field.id] = el.value;
+    }
+    if (field.type === 'tags') {
+      const customEl = document.getElementById('custom_' + field.id);
+      if (customEl) fieldData[field.id + '_custom'] = customEl.value;
+    }
+    if (field.type === 'select') {
+      field.selects.forEach(sel => {
+        const el = document.querySelector(`select[onchange*="'${sel.id}'"]`);
+        if (el) fieldData[sel.id] = el.value;
+      });
+    }
+  });
+
+  const tool = TOOLS[currentTool];
+  const result = tool.buildKo(fieldData);
+
+  if (!result.trim()) {
+    alert('최소 한 개 이상의 항목을 입력해주세요!');
+    return;
+  }
+
+  document.getElementById('output-text').value = result;
+  document.getElementById('output-badge').textContent = tool.name;
+  const out = document.getElementById('output-section');
+  out.classList.add('visible');
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyPrompt() {
+  const text = document.getElementById('output-text').value;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('copy-toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2800);
+  });
+}
+
+function resetAll() {
+  fieldData = {};
+  document.getElementById('output-section').classList.remove('visible');
+  renderBuilder();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// init
+renderBuilder();
+</script>
+</body>
+</html>
