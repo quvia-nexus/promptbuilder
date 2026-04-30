@@ -688,7 +688,7 @@ nav {
 <div class="container">
 
   <div class="hero">
-    <div class="hero-eyebrow">✦ AI Video Prompt Builder</div>
+    <div class="hero-eyebrow">✦ AI 영상 프롬프트 빌더</div>
     <h1>Q-Lab 영상 프롬프트<br><em>제작툴</em></h1>
     <p>툴을 선택하고, 항목을 채우고, 생성 버튼 하나로 완성된 프롬프트를 복사하세요.</p>
   </div>
@@ -808,6 +808,79 @@ nav {
 <script>
 // ===== 한→영 번역 매핑 테이블 =====
 const KO_TO_EN = {
+  // Runway 행동 태그
+  '걷기': 'walking',
+  '달리기': 'running',
+  '앉기': 'sitting',
+  '춤추기': 'dancing',
+  '날기': 'flying',
+  '떨어지기': 'falling',
+  '일어나기': 'rising',
+  '돌기': 'spinning',
+  // Kling 시간대
+  '블루 아워': 'blue hour',
+  '골든 아워': 'golden hour',
+  // Kling 날씨
+  '옅은 안개': 'misty',
+  '바람': 'windy',
+  '뿌옇게': 'hazy',
+  '잔뜩 흐림': 'overcast',
+  // Kling 카메라
+  '오른쪽 이동': 'pan right',
+  '왼쪽 이동': 'pan left',
+  '아래로 기울이기': 'tilt down',
+  '드론 상공': 'drone aerial',
+  '밑에서 올리기': 'low angle rise',
+  // Kling 화면 크기
+  '눈높이': 'eye level',
+  // Kling 스타일
+  '영화풍': 'cinematic',
+  '8mm 빈티지 필름': '8mm film',
+  '애니메이션 스타일': 'anime style',
+  '유화풍': 'oil painting',
+  '수채화': 'watercolor',
+  '어둡고 무거운': 'dark moody',
+  '밝고 선명한': 'bright vivid',
+  // Pika 스타일
+  '애니메이션': 'anime',
+  '클레이 인형풍': 'claymation',
+  '수채화풍': 'watercolor painting',
+  '유화풍': 'oil painting',
+  '연필 스케치': 'pencil sketch',
+  '픽셀 아트': 'pixel art',
+  '저폴리 3D': 'low poly',
+  '인상파풍': 'impressionist',
+  '사이버펑크': 'cyberpunk',
+  '스팀펑크': 'steampunk',
+  // Pika 움직임
+  '거의 없는': 'very subtle motion',
+  '부드러운': 'gentle motion',
+  '보통': 'moderate motion',
+  '역동적': 'dynamic motion',
+  '강렬한': 'intense motion',
+  // Pika 카메라
+  '당기기': 'zoom in',
+  '멀어지기': 'zoom out',
+  '상하 이동': 'tilt',
+  '회전': 'rotate',
+  '드론': 'drone shot',
+  // 립싱크 품질
+  '입모양 완벽 싱크': 'perfectly synced lip movements',
+  '정확한 립싱크': 'accurate lip sync',
+  '자연스러운 입 움직임': 'natural mouth movement',
+  '정밀한 발음 매칭': 'precise phoneme matching',
+  '사실적인 말하기 애니메이션': 'realistic talking animation',
+  '또렷한 입모양 표현': 'clear articulation visible',
+  '음성과 입술 동기화': 'synchronized speech and lips',
+  // Veo 스타일
+  '와이드스크린 (애너모픽)': 'anamorphic widescreen',
+  '점토 인형풍': 'claymation style',
+  '인형 애니메이션 (스톱모션)': 'stop-motion animation',
+  '전체 환경 보여주기 (풀샷)': 'establishing shot',
+  '기울어진 각도': 'Dutch angle',
+  // CapCut 스타일
+  '사실적인 영상': 'realistic footage',
+  '동화 같은': 'whimsical',
   // 카메라 움직임
   '천천히 당기기 (Dolly in)': 'slow dolly in',
   '천천히 멀어지기 (Dolly out)': 'slow dolly out',
@@ -1246,7 +1319,7 @@ const DIALOGUE_FIELDS = [
   {
     id: 'dlg_quality', type: 'tags', icon: '🎯', title: '립싱크 품질 키워드',
     hint: '복수 선택 — AI가 직접 인식하는 핵심 지시어',
-    tags: ['perfectly synced lip movements', 'accurate lip sync', 'natural mouth movement', 'precise phoneme matching', 'realistic talking animation', 'clear articulation visible', 'synchronized speech and lips']
+    tags: ['입모양 완벽 싱크', '정확한 립싱크', '자연스러운 입 움직임', '정밀한 발음 매칭', '사실적인 말하기 애니메이션', '또렷한 입모양 표현', '음성과 입술 동기화']
   },
   {
     id: 'dlg_face', type: 'tags', icon: '📐', title: '얼굴 화면 크기 (입모양 가시성)',
@@ -1387,17 +1460,17 @@ const TOOLS = {
     fields: [
       {
         id: 'subject', type: 'textarea', icon: '👤', title: '나오는 사람 / 물체',
-        example: 'A woman, 30s, dark hair, wearing red coat / A glowing robot, metallic silver, tall and slim',
+        example: '30대 여성, 검은 머리, 빨간 코트 / 빛나는 로봇, 금속 은색, 키 크고 날씬한',
         hint: '간결하게 특징 묘사'
       },
       {
         id: 'action', type: 'tags', icon: '🎬', title: '행동',
         hint: '여러 개 선택',
-        tags: ['walking', 'running', 'sitting', 'dancing', 'flying', 'falling', 'rising', 'spinning', '카메라 바라보기', '멀리 바라보기', '손 뻗기', '안기']
+        tags: ['걷기', '달리기', '앉기', '춤추기', '날기', '떨어지기', '일어나기', '돌기', '카메라 바라보기', '멀리 바라보기', '손 뻗기', '안기']
       },
       {
         id: 'action_custom', type: 'input', icon: '✏️', title: '행동 직접 입력',
-        example: 'slowly turning her head toward the camera / laughing while walking',
+        example: '천천히 카메라 쪽으로 고개를 돌린다 / 웃으면서 걷는다',
         hint: '위에 없는 행동은 여기에'
       },
       {
@@ -1475,43 +1548,43 @@ const TOOLS = {
     fields: [
       {
         id: 'subject', type: 'input', icon: '👤', title: '나오는 대상',
-        example: 'a majestic eagle / an elderly fisherman / a glowing futuristic cityscape',
-        hint: '영어로 간결하게'
+        example: '웅장한 독수리 / 나이 든 어부 / 빛나는 미래 도시 전경',
+        hint: '간결하게 특징 묘사'
       },
       {
         id: 'action', type: 'input', icon: '🎬', title: '하는 행동',
-        example: 'soaring through storm clouds / mending fishing nets / lights flickering at night',
+        example: '폭풍 구름을 가르며 날아오른다 / 그물을 손질한다 / 밤의 도시 불빛이 깜빡인다',
         hint: ''
       },
       {
         id: 'environment', type: 'input', icon: '🌍', title: '배경 / 환경',
-        example: 'vast ocean / small wooden dock / cyberpunk downtown district',
+        example: '드넓은 바다 / 작은 나무 부두 / 사이버펑크 도심 거리',
         hint: ''
       },
       {
         id: 'time', type: 'tags', icon: '🕐', title: '시간대',
         hint: '',
-        tags: ['dawn (새벽)', 'sunrise (일출)', 'morning (아침)', 'midday (낮)', 'afternoon (오후)', 'sunset (일몰)', 'dusk (해질녘)', 'night (밤)', 'midnight (자정)', 'blue hour', 'golden hour']
+        tags: ['새벽', '일출', '아침', '낮', '오후', '일몰', '해질녘', '밤', '자정', '블루 아워', '골든 아워']
       },
       {
         id: 'weather', type: 'tags', icon: '⛅', title: '날씨',
         hint: '',
-        tags: ['clear sky (맑음)', 'cloudy (흐림)', 'foggy (안개)', 'misty (옅은 안개)', 'rainy (비)', 'stormy (폭풍)', 'snowy (눈)', 'windy (바람)', 'hazy (뿌옇게)', 'overcast (잔뜩 흐림)']
+        tags: ['맑음', '흐림', '안개', '옅은 안개', '비', '폭풍', '눈', '바람', '뿌옇게', '잔뜩 흐림']
       },
       {
         id: 'camera', type: 'tags', icon: '🎥', title: '카메라 움직임',
         hint: '하나 선택',
-        tags: ['static (고정)', 'slow zoom in (천천히 당기기)', 'slow zoom out (천천히 멀어지기)', 'pan right (오른쪽 이동)', 'pan left (왼쪽 이동)', 'tilt up (위로)', 'tilt down (아래로)', 'tracking (따라가기)', 'drone aerial (드론 상공)', 'low angle rise (밑에서 올리기)']
+        tags: ['고정', '천천히 당기기', '천천히 멀어지기', '오른쪽 이동', '왼쪽 이동', '위로 기울이기', '아래로 기울이기', '따라가기', '드론 상공', '밑에서 올리기']
       },
       {
         id: 'shot_type', type: 'tags', icon: '📐', title: '화면 크기',
         hint: '',
-        tags: ['extreme close-up (아주 가까이)', 'close-up (얼굴 가득)', 'medium shot (상반신)', 'wide shot (전신+배경)', 'aerial shot (하늘에서)', 'POV (주인공 시점)', 'eye level (눈높이)', 'low angle (밑에서)', 'high angle (위에서)']
+        tags: ['아주 가까이 (극단 클로즈업)', '얼굴 가득 (클로즈업)', '상반신', '전신+배경 (와이드)', '하늘에서 내려다보기', '주인공 시점', '눈높이', '밑에서 올려다보기', '위에서 내려다보기']
       },
       {
         id: 'style', type: 'tags', icon: '🎨', title: '화풍 / 스타일',
         hint: '',
-        tags: ['cinematic (영화풍)', 'photorealistic (사진 같은)', 'documentary (다큐)', '8mm film (빈티지 필름)', 'anime style (애니메이션)', 'oil painting (유화풍)', 'watercolor (수채화)', 'dark moody (어둡고 무거운)', 'bright vivid (밝고 선명한)', 'desaturated (채도 낮은)']
+        tags: ['영화풍', '사진처럼 사실적', '다큐멘터리', '8mm 빈티지 필름', '애니메이션 스타일', '유화풍', '수채화', '어둡고 무거운', '밝고 선명한', '채도 낮은']
       },
       {
         id: 'duration', type: 'select', icon: '⏱', title: '설정',
@@ -1566,7 +1639,7 @@ const TOOLS = {
       {
         id: 'style_first', type: 'tags', icon: '🎨', title: '영상 스타일 (앞에 배치 권장)',
         hint: '여러 개 선택',
-        tags: ['영화풍 (cinematic)', '애니메이션 (anime)', '3D 애니메이션', '클레이 인형풍', '수채화풍', '유화풍', '연필 스케치', '픽셀 아트', '저폴리 3D', '사진처럼 사실적', '인상파풍', '사이버펑크', '스팀펑크', '지브리풍']
+        tags: ['영화풍', '애니메이션', '3D 애니메이션', '클레이 인형풍', '수채화풍', '유화풍', '연필 스케치', '픽셀 아트', '저폴리 3D', '사진처럼 사실적', '인상파풍', '사이버펑크', '스팀펑크', '지브리풍']
       },
       {
         id: 'subject', type: 'input', icon: '👤', title: '나오는 대상',
@@ -1591,12 +1664,12 @@ const TOOLS = {
       {
         id: 'motion_strength', type: 'tags', icon: '💫', title: '움직임 강도',
         hint: '하나 선택',
-        tags: ['거의 없는 (very subtle)', '부드러운 (gentle)', '보통 (moderate)', '역동적 (dynamic)', '강렬한 (intense)']
+        tags: ['거의 없는', '부드러운', '보통', '역동적', '강렬한']
       },
       {
         id: 'camera', type: 'tags', icon: '🎥', title: '카메라',
         hint: '',
-        tags: ['고정 (static)', '당기기 (zoom in)', '멀어지기 (zoom out)', '좌우 이동 (pan)', '상하 이동 (tilt)', '회전 (rotate)', '드론 (drone)', '따라가기 (tracking)']
+        tags: ['고정', '당기기', '멀어지기', '좌우 이동', '상하 이동', '회전', '드론', '따라가기']
       },
       {
         id: 'params', type: 'select', icon: '⚙️', title: '파라미터 설정',
@@ -1609,7 +1682,7 @@ const TOOLS = {
       },
       {
         id: 'negative', type: 'input', icon: '🚫', title: '없애고 싶은 요소 (-neg)',
-        example: 'watermark, blurry, low quality, distorted / 워터마크, 흐림, 저화질',
+        example: '워터마크, 흐림, 저화질, 왜곡',
         hint: 'Pika "-neg" 파라미터용'
       },
       ...DIALOGUE_FIELDS
@@ -1787,17 +1860,17 @@ const TOOLS = {
       {
         id: 'shot_type', type: 'tags', icon: '📐', title: '화면 크기',
         hint: '하나 선택 권장',
-        tags: ['아주 가까이 (Extreme close-up)', '얼굴 가득 (Close-up)', '상반신 (Medium)', '전신+배경 (Wide)', '아주 넓게 (Extreme wide)', '기울어진 각도 (Dutch angle)', '주인공 시점 (POV)', '위에서 내려다보기', '밑에서 올려다보기', '전체 환경 보여주기 (Establishing)']
+        tags: ['아주 가까이 (극단 클로즈업)', '얼굴 가득 (클로즈업)', '상반신', '전신+배경 (와이드)', '아주 넓게', '기울어진 각도', '주인공 시점', '위에서 내려다보기', '밑에서 올려다보기', '전체 환경 보여주기 (풀샷)']
       },
       {
         id: 'camera_move', type: 'tags', icon: '🎥', title: '카메라 움직임',
         hint: '여러 개 선택 가능',
-        tags: ['천천히 당기기 (Slow dolly forward)', '천천히 멀어지기', '부드럽게 좌로 이동', '부드럽게 우로 이동', '크레인 아래로 내려가기', '크레인 위로 올라가기', '흔들리며 따라가기', '완전 고정', '주변 돌기 (Orbit)', '밑에서 올리며 당기기', '180도 아크 회전']
+        tags: ['천천히 당기기', '천천히 멀어지기', '부드럽게 좌로 이동', '부드럽게 우로 이동', '크레인 아래로 내려가기', '크레인 위로 올라가기', '흔들리며 따라가기', '완전 고정', '주변 돌기', '밑에서 올리며 당기기', '180도 아크 회전']
       },
       {
         id: 'style', type: 'tags', icon: '🎨', title: '영상 스타일',
         hint: '여러 개 선택 가능',
-        tags: ['영화 같은 (Cinematic)', '35mm 필름 느낌', '와이드스크린 (Anamorphic)', 'IMAX 8K', '일본 애니메이션풍', '픽사 3D 애니메이션풍', '점토 인형풍 (Claymation)', '셀 쉐이딩 애니메이션', '사진처럼 사실적', '수채화 애니메이션', '인형 애니메이션 (Stop-motion)', '다큐멘터리풍']
+        tags: ['영화 같은', '35mm 필름 느낌', '와이드스크린 (애너모픽)', 'IMAX 8K', '일본 애니메이션풍', '픽사 3D 애니메이션풍', '점토 인형풍', '셀 쉐이딩 애니메이션', '사진처럼 사실적', '수채화 애니메이션', '인형 애니메이션 (스톱모션)', '다큐멘터리풍']
       },
       {
         id: 'lighting', type: 'tags', icon: '💡', title: '조명 느낌',
@@ -1806,17 +1879,17 @@ const TOOLS = {
       },
       {
         id: 'dialogue', type: 'textarea', icon: '💬', title: '대사 입력 (Veo 3 전용 기능)',
-        example: '"이 바다는, 거칠고 길들여지지 않는 힘이야." — 어부가 굵은 목소리로 / The fisherman says in a gravelly voice: "This ocean, it\'s a wild untamed force."',
+        example: '"이 바다는, 거칠고 길들여지지 않는 힘이야." — 어부가 굵은 목소리로',
         hint: '따옴표 안에 대사 | 목소리 특징 함께 적기'
       },
       {
         id: 'audio', type: 'textarea', icon: '🔊', title: '소리 지시 (Veo 3 전용 기능)',
-        example: 'Audio: 파도 소리, 갈매기 울음, 먼 곳의 안개 경보음, 바람 소리 / Audio: waves crashing, seagulls calling, distant foghorn, wind howling',
-        hint: '"Audio:" 또는 "SFX:"로 시작 | 환경음·효과음·음악 분리해서 적기'
+        example: '소리: 파도 소리, 갈매기 울음, 먼 곳의 안개 경보음, 바람 소리',
+        hint: '"소리:" 또는 "효과음:"으로 시작 | 환경음·효과음·음악 분리해서 적기'
       },
       {
         id: 'negative', type: 'input', icon: '🚫', title: '없애고 싶은 요소',
-        example: 'watermark, text overlay, blurry, low quality / 워터마크, 글자, 흐림, 저화질',
+        example: '워터마크, 텍스트 오버레이, 흐림, 저화질',
         hint: '단어로 나열 ("no"나 "없이" 형태는 쓰지 말 것)'
       },
       {
@@ -1897,7 +1970,7 @@ const TOOLS = {
       {
         id: 'visual_style', type: 'tags', icon: '🎨', title: '영상 분위기',
         hint: '하나 선택',
-        tags: ['사실적인 영상 (Realistic)', '카툰 3D', '동화 같은 (Whimsical)', '영화 같은 (Cinematic)', '뉴스 스타일', '기업·비즈니스 깔끔한', '애니메이션', '스케치풍']
+        tags: ['사실적인 영상', '카툰 3D', '동화 같은', '영화 같은', '뉴스 스타일', '기업·비즈니스 깔끔한', '애니메이션', '스케치풍']
       },
       {
         id: 'avatar_use', type: 'tags', icon: '🧑', title: 'AI 아바타 사용 여부',
@@ -2101,7 +2174,7 @@ const TOOLS = {
       },
       {
         id: 'dv_prompt', type: 'textarea', icon: '📝', title: '영상 묘사 (프롬프트)',
-        example: '하얀 운동화가 유리 받침대 위에서 천천히 회전한다. 스튜디오 조명, 제품 중심 촬영, 영화 같은 클로즈업, 반짝임 효과, 4K 고화질 / A sleek white sneaker rotating on a glass platform, studio lighting, cinematic close-up with sparkle effect, 4K',
+        example: '하얀 운동화가 유리 받침대 위에서 천천히 회전한다. 스튜디오 조명, 제품 중심 촬영, 영화 같은 클로즈업, 반짝임 효과, 4K 고화질',
         hint: '제품·장면을 구체적으로 묘사'
       },
       {
@@ -2111,12 +2184,12 @@ const TOOLS = {
       },
       {
         id: 'start_frame', type: 'textarea', icon: '🎬', title: '처음 장면 묘사 (Start Frame)',
-        example: '흰 대리석 위 향수병 위에서 내려다본 모습, 자연광 / Perfume bottle on white marble, top-down view, natural morning light',
+        example: '흰 대리석 위 향수병 위에서 내려다본 모습, 자연 아침 빛',
         hint: 'Start-to-End Frame 기능 사용할 때'
       },
       {
         id: 'end_frame', type: 'textarea', icon: '🏁', title: '끝 장면 묘사 (End Frame)',
-        example: '보케 배경, 화려한 클로즈업, 따뜻한 황금 조명, 라이프스타일 느낌 / Bokeh background, glamorous close-up, warm golden light, lifestyle feel',
+        example: '보케 배경, 화려한 클로즈업, 따뜻한 황금 조명, 라이프스타일 느낌',
         hint: 'AI가 두 장면 사이를 자연스럽게 채워줘요'
       },
       {
@@ -2145,7 +2218,7 @@ const TOOLS = {
       },
       {
         id: 'dv_negative', type: 'input', icon: '🚫', title: '없애고 싶은 요소',
-        example: 'watermark, blurry, low quality, distorted / 워터마크, 흐림, 저화질, 왜곡',
+        example: '워터마크, 흐림, 저화질, 왜곡',
         hint: '안 나왔으면 하는 것'
       },
       ...DIALOGUE_FIELDS
